@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI-Office | 7-Agent Social Media Team</title>
+  <title>AI-Office | 7-Agent Indian Social Media Team</title>
   <script src="config.js"></script>
   <style>
     :root {
       --bg: #050810; --panel: #0d1424; --card: #131c31; --accent: #3b82f6;
-      --pink: #ec4899; --green: #22c55e; --text: #f8fafc; --muted: #94a3b8;
+      --pink: #ec4899; --text: #f8fafc; --muted: #94a3b8;
     }
     * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); }
@@ -22,9 +22,7 @@
     .btn {
       padding: 9px 15px; border: none; border-radius: 10px; cursor: pointer;
       font-weight: 600; font-size: 13px; color: #fff; background: var(--accent);
-      transition: transform 0.15s, opacity 0.15s;
     }
-    .btn:active { transform: scale(0.97); }
     .btn.secondary { background: #334155; }
     .btn.pink { background: linear-gradient(90deg, #ec4899, #8b5cf6); }
     .btn.danger { background: #dc2626; }
@@ -39,121 +37,91 @@
     .tab.active { background: var(--accent); color: #fff; font-weight: 600; }
     main { max-width: 1200px; margin: 0 auto; padding: 16px; }
 
-    /* Video Call Grid */
     .grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;
     }
     @media (min-width: 768px) {
       .grid { grid-template-columns: repeat(4, 1fr); }
     }
     .agent-card {
-      background: var(--card); border: 2px solid #1e293b; border-radius: 18px;
-      padding: 12px 10px 14px; text-align: center; transition: all 0.28s ease;
-      position: relative; overflow: hidden;
+      background: linear-gradient(180deg, #162038, #0f172a);
+      border: 2px solid #1e293b; border-radius: 18px;
+      padding: 12px 10px 14px; text-align: center;
+      transition: all 0.3s ease; position: relative; overflow: hidden;
     }
-    .agent-card.pa-card { border-color: rgba(236, 72, 153, 0.45); }
+    .agent-card.pa-card { border-color: rgba(236, 72, 153, 0.5); }
     .agent-card.speaking {
       border-color: #38bdf8;
-      box-shadow: 0 0 26px rgba(56, 189, 248, 0.55);
+      box-shadow: 0 0 28px rgba(56, 189, 248, 0.55);
       transform: translateY(-4px) scale(1.02);
       z-index: 2;
     }
     .agent-card.pa-card.speaking {
       border-color: #ec4899;
-      box-shadow: 0 0 28px rgba(236, 72, 153, 0.6);
+      box-shadow: 0 0 30px rgba(236, 72, 153, 0.65);
     }
 
     .live-badge {
-      position: absolute; top: 8px; right: 8px; font-size: 10px; font-weight: 700;
-      padding: 3px 7px; border-radius: 999px; background: rgba(15, 23, 42, 0.85);
-      color: #4ade80; border: 1px solid rgba(74, 222, 128, 0.4);
-      z-index: 3;
+      position: absolute; top: 8px; right: 8px; font-size: 9px; font-weight: 700;
+      padding: 3px 7px; border-radius: 999px; background: rgba(15, 23, 42, 0.9);
+      color: #4ade80; border: 1px solid rgba(74, 222, 128, 0.4); z-index: 3;
     }
-    .agent-card.speaking .live-badge {
-      background: #ef4444; color: #fff; border-color: #ef4444;
+    .agent-card.speaking .live-badge { background: #ef4444; color: #fff; border-color: #ef4444; }
+
+    .avatar-stage {
+      width: 112px; height: 112px; margin: 4px auto 8px;
+      border-radius: 50%; background: radial-gradient(circle at top, #1e293b, #0b1120);
+      border: 3px solid #334155; overflow: hidden;
+      transition: transform 0.4s ease;
+    }
+    .agent-card.pa-card .avatar-stage { border-color: #ec4899; }
+    .agent-card.speaking .avatar-stage { border-color: #38bdf8; }
+    .agent-card.look-left .head-group { transform: translateX(-3px) rotate(-4deg); }
+    .agent-card.look-right .head-group { transform: translateX(3px) rotate(4deg); }
+    .head-group {
+      transform-origin: 60px 68px;
+      transition: transform 0.45s cubic-bezier(.22,1,.36,1);
     }
 
-    /* Avatar container with idle head-move animation */
-    .avatar-wrap {
-      width: 104px; height: 104px; margin: 6px auto 10px; border-radius: 50%;
-      padding: 3px; background: linear-gradient(135deg, #3b82f6, #8b5cf6);
-      position: relative;
-      animation: idleHeadMove 5.5s ease-in-out infinite;
+    /* Real Smooth Eye Blink */
+    .eye-lid {
+      transform-box: fill-box; transform-origin: center;
+      animation: realBlink 4.6s infinite;
     }
-    .agent-card:nth-child(even) .avatar-wrap { animation-delay: -1.8s; animation-duration: 6.2s; }
-    .agent-card:nth-child(3n) .avatar-wrap { animation-delay: -3.1s; animation-duration: 4.9s; }
-    .agent-card.pa-card .avatar-wrap {
-      background: linear-gradient(135deg, #ec4899, #f43f5e);
-    }
-    .agent-card.speaking .avatar-wrap {
-      animation: speakHead 0.85s ease-in-out infinite alternate;
+    .agent-card:nth-child(2) .eye-lid { animation-delay: 1.2s; animation-duration: 5.1s; }
+    .agent-card:nth-child(3) .eye-lid { animation-delay: 2.3s; animation-duration: 4.0s; }
+    .agent-card:nth-child(4) .eye-lid { animation-delay: 0.6s; animation-duration: 5.6s; }
+    .agent-card:nth-child(5) .eye-lid { animation-delay: 3.1s; animation-duration: 4.5s; }
+    .agent-card:nth-child(6) .eye-lid { animation-delay: 1.8s; animation-duration: 4.9s; }
+    .agent-card:nth-child(7) .eye-lid { animation-delay: 2.7s; animation-duration: 4.2s; }
+
+    @keyframes realBlink {
+      0%, 92%, 100% { transform: scaleY(1); }
+      95% { transform: scaleY(0.08); }
     }
 
-    @keyframes idleHeadMove {
-      0%, 100% { transform: rotate(0deg) translateY(0px); }
-      25% { transform: rotate(-2.2deg) translateY(-1.5px); }
-      50% { transform: rotate(1.5deg) translateY(0.5px); }
-      75% { transform: rotate(2.4deg) translateY(-1px); }
+    /* Speaking Lip-Sync */
+    .mouth-open {
+      transform-box: fill-box; transform-origin: center top;
+      transform: scaleY(0.25); transition: transform 0.08s ease;
     }
-    @keyframes speakHead {
-      0% { transform: scale(1.02) rotate(-1.5deg); }
-      100% { transform: scale(1.07) rotate(1.5deg); }
+    .agent-card.speaking .mouth-open {
+      animation: talkMouth 0.22s ease-in-out infinite alternate;
     }
-
-    .face-box {
-      width: 100%; height: 100%; border-radius: 50%; overflow: hidden;
-      position: relative; background: #0f172a;
-    }
-    .avatar-img {
-      width: 100%; height: 100%; object-fit: cover;
-      object-position: top center; display: block;
+    @keyframes talkMouth {
+      0% { transform: scaleY(0.35) scaleX(0.95); }
+      50% { transform: scaleY(1.25) scaleX(1.05); }
+      100% { transform: scaleY(0.75) scaleX(1.0); }
     }
 
-    /* Blinking Eyelid Overlay (for silent listening agents) */
-    .eye-blink-layer {
-      position: absolute; top: 36%; left: 26%; width: 48%; height: 12%;
-      display: flex; justify-content: space-between; pointer-events: none;
+    .agent-card.speaking .head-group {
+      animation: speakNod 0.9s ease-in-out infinite alternate;
     }
-    .lid {
-      width: 34%; height: 100%; border-radius: 50%;
-      background: rgba(18, 22, 34, 0.72);
-      transform: scaleY(0); transform-origin: top center;
-      animation: blinkAnim 4.5s infinite;
-    }
-    .agent-card:nth-child(2) .lid { animation-delay: 1.1s; animation-duration: 5.2s; }
-    .agent-card:nth-child(3) .lid { animation-delay: 2.4s; animation-duration: 4.1s; }
-    .agent-card:nth-child(4) .lid { animation-delay: 0.7s; animation-duration: 5.8s; }
-    .agent-card:nth-child(5) .lid { animation-delay: 3.0s; animation-duration: 4.7s; }
-    .agent-card:nth-child(6) .lid { animation-delay: 1.7s; animation-duration: 5.0s; }
-    .agent-card:nth-child(7) .lid { animation-delay: 2.9s; animation-duration: 4.3s; }
-
-    @keyframes blinkAnim {
-      0%, 92%, 100% { transform: scaleY(0); }
-      95% { transform: scaleY(1); }
+    @keyframes speakNod {
+      from { transform: translateY(0px) rotate(-1.5deg); }
+      to { transform: translateY(-2.5px) rotate(1.5deg); }
     }
 
-    /* Lip-sync Mouth Overlay (active ONLY when agent is speaking) */
-    .mouth-overlay {
-      position: absolute; top: 61%; left: 50%;
-      transform: translateX(-50%);
-      width: 22px; height: 4px; border-radius: 50%;
-      background: #2b0f14; border: 1px solid rgba(255, 190, 190, 0.35);
-      opacity: 0; pointer-events: none;
-      transition: opacity 0.15s ease, height 0.08s ease, width 0.08s ease;
-    }
-    .agent-card.speaking .mouth-overlay {
-      opacity: 0.92;
-      animation: lipSyncPulse 0.18s ease-in-out infinite alternate;
-    }
-    @keyframes lipSyncPulse {
-      0% { height: 4px; width: 18px; border-radius: 40%; }
-      50% { height: 11px; width: 22px; border-radius: 50%; }
-      100% { height: 7px; width: 20px; border-radius: 45%; }
-    }
-
-    /* Animated Waveform when speaking */
     .wave {
       display: none; justify-content: center; align-items: flex-end; gap: 3px;
       height: 14px; margin-top: 6px;
@@ -169,17 +137,14 @@
     .wave span:nth-child(4) { animation-delay: 0.1s; height: 8px; }
     @keyframes eq { from { height: 4px; } to { height: 14px; } }
 
-    .agent-name { font-weight: 700; font-size: 14px; margin-top: 2px; }
+    .agent-name { font-weight: 700; font-size: 14px; }
     .agent-role { font-size: 11px; color: var(--muted); }
 
     .panel {
       background: var(--panel); border: 1px solid #1e293b; border-radius: 16px;
       padding: 16px; margin-top: 16px;
     }
-    .log {
-      max-height: 260px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;
-      padding: 8px 0;
-    }
+    .log { max-height: 260px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 8px 0; }
     .msg-item { background: #1e293b; padding: 10px 12px; border-radius: 12px; font-size: 13px; line-height: 1.45; }
     .msg-item b { color: #60a5fa; }
     input, select, textarea {
@@ -219,7 +184,6 @@
   </nav>
 
   <main>
-    <!-- MEETING ROOM -->
     <section id="tab-meeting">
       <div class="grid" id="agentGrid"></div>
 
@@ -239,7 +203,6 @@
       </div>
     </section>
 
-    <!-- STUDIO -->
     <section id="tab-studio" class="hidden">
       <div class="panel">
         <h3>16:9 Long Video → 9:16 Short/Reel Generator</h3>
@@ -249,7 +212,6 @@
       </div>
     </section>
 
-    <!-- ACCOUNTS -->
     <section id="tab-accounts" class="hidden">
       <div class="panel">
         <h3>Connect Multi YouTube, Facebook & Instagram Accounts</h3>
@@ -267,7 +229,6 @@
       </div>
     </section>
 
-    <!-- MEMORY -->
     <section id="tab-memory" class="hidden">
       <div class="panel">
         <h3>Persistent Team Memory & Instructions</h3>
@@ -283,44 +244,109 @@
     const user = JSON.parse(localStorage.getItem('ai_office_user') || '{"name":"Boss"}');
     document.getElementById('userLabel').innerText = 'Boss: ' + user.name;
 
-    // Realistic Boy & Girl Professional Portraits
     const agents = [
-      { name: 'Aarav Sharma', role: 'Manager', gender: 'male', photo: 'https://randomuser.me/api/portraits/men/32.jpg' },
-      { name: 'Ananya Verma', role: 'Personal Assistant', gender: 'female', isPA: true, photo: 'https://randomuser.me/api/portraits/women/44.jpg' },
-      { name: 'Rohan Mehta', role: 'Script Writer', gender: 'male', photo: 'https://randomuser.me/api/portraits/men/75.jpg' },
-      { name: 'Priya Patel', role: 'Video Producer', gender: 'female', photo: 'https://randomuser.me/api/portraits/women/68.jpg' },
-      { name: 'Kabir Singh', role: 'Thumbnail Designer', gender: 'male', photo: 'https://randomuser.me/api/portraits/men/52.jpg' },
-      { name: 'Sneha Iyer', role: 'SEO & Analytics', gender: 'female', photo: 'https://randomuser.me/api/portraits/women/65.jpg' },
-      { name: 'Vikram Joshi', role: 'Auto-Post Manager', gender: 'male', photo: 'https://randomuser.me/api/portraits/men/46.jpg' }
+      { name: 'Aarav Sharma', role: 'Manager', gender: 'male', skin: '#d8a074', shirt: '#1e3a8a', hair: '#18181b', beard: true },
+      { name: 'Ananya Verma', role: 'Personal Assistant', gender: 'female', isPA: true, skin: '#e2ae86', shirt: '#be185d', hair: '#111827', bindi: true },
+      { name: 'Rohan Mehta', role: 'Script Writer', gender: 'male', skin: '#d1986e', shirt: '#0f766e', hair: '#1f2937', glasses: true },
+      { name: 'Priya Patel', role: 'Video Producer', gender: 'female', skin: '#d9a47a', shirt: '#6d28d9', hair: '#1c1917', bindi: false },
+      { name: 'Kabir Singh', role: 'Thumbnail Designer', gender: 'male', skin: '#c98e63', shirt: '#b45309', hair: '#09090b', beard: true },
+      { name: 'Sneha Iyer', role: 'SEO & Analytics', gender: 'female', skin: '#d49d73', shirt: '#047857', hair: '#18181b', bindi: true },
+      { name: 'Vikram Joshi', role: 'Auto-Post Manager', gender: 'male', skin: '#d6a076', shirt: '#991b1b', hair: '#111827', beard: false }
     ];
 
+    function buildAvatarSVG(a) {
+      const isF = a.gender === 'female';
+      return `
+        <svg viewBox="0 0 120 120" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+          <!-- Shoulders / Outfit -->
+          <path d="M18 122 C20 92, 42 84, 60 84 C78 84, 100 92, 102 122 Z" fill="${a.shirt}" />
+          <path d="M48 84 L60 104 L72 84 Z" fill="${isF ? '#fdf2f8' : '#e2e8f0'}" />
+
+          <!-- Head Group (nods when speaking, turns toward speaker when listening) -->
+          <g class="head-group">
+            <!-- Long hair behind for Indian girls -->
+            ${isF ? `<path d="M26 48 C24 85, 32 95, 42 92 L78 92 C88 95, 96 85, 94 48 Z" fill="${a.hair}" />` : ''}
+
+            <!-- Neck -->
+            <rect x="52" y="72" width="16" height="16" rx="6" fill="${a.skin}" />
+
+            <!-- Ears -->
+            <circle cx="33" cy="56" r="5" fill="${a.skin}" />
+            <circle cx="87" cy="56" r="5" fill="${a.skin}" />
+            ${isF ? `<circle cx="33" cy="61" r="2.2" fill="#facc15" /><circle cx="87" cy="61" r="2.2" fill="#facc15" />` : ''}
+
+            <!-- Face -->
+            <ellipse cx="60" cy="54" rx="26" ry="30" fill="${a.skin}" />
+
+            <!-- Hair Top -->
+            ${isF
+              ? `<path d="M33 50 C32 24, 50 18, 60 20 C72 18, 88 26, 87 50 C82 34, 68 30, 60 32 C48 30, 38 35, 33 50 Z" fill="${a.hair}" />`
+              : `<path d="M34 49 C32 23, 48 16, 62 18 C78 18, 89 28, 86 49 C81 36, 70 30, 60 30 C48 30, 38 36, 34 49 Z" fill="${a.hair}" />`
+            }
+
+            <!-- Bindi for Indian female agents -->
+            ${a.bindi ? `<circle cx="60" cy="40" r="1.9" fill="#dc2626" />` : ''}
+
+            <!-- Eyebrows -->
+            <path d="M42 46 Q48 43 54 46" stroke="${a.hair}" stroke-width="2.2" fill="none" stroke-linecap="round" />
+            <path d="M66 46 Q72 43 78 46" stroke="${a.hair}" stroke-width="2.2" fill="none" stroke-linecap="round" />
+
+            <!-- Real Blinking Eyes -->
+            <g class="eye-lid">
+              <ellipse cx="48" cy="53" rx="4.4" ry="3.2" fill="#fff" />
+              <circle cx="48.5" cy="53" r="2.2" fill="#18181b" />
+              <circle cx="49.3" cy="52.2" r="0.8" fill="#fff" />
+            </g>
+            <g class="eye-lid">
+              <ellipse cx="72" cy="53" rx="4.4" ry="3.2" fill="#fff" />
+              <circle cx="71.5" cy="53" r="2.2" fill="#18181b" />
+              <circle cx="72.3" cy="52.2" r="0.8" fill="#fff" />
+            </g>
+
+            <!-- Glasses for Rohan -->
+            ${a.glasses ? `
+              <rect x="41" y="48" width="14" height="10" rx="3" fill="none" stroke="#1e293b" stroke-width="1.8" />
+              <rect x="65" y="48" width="14" height="10" rx="3" fill="none" stroke="#1e293b" stroke-width="1.8" />
+              <line x1="55" y1="53" x2="65" y2="53" stroke="#1e293b" stroke-width="1.8" />
+            ` : ''}
+
+            <!-- Nose -->
+            <path d="M60 54 L58 62 Q60 64 62 62" stroke="#a66f46" stroke-width="1.5" fill="none" stroke-linecap="round" />
+
+            <!-- Subtle Beard -->
+            ${a.beard ? `<path d="M38 62 C38 80, 50 85, 60 85 C70 85, 82 80, 82 62 C78 72, 70 76, 60 76 C50 76, 42 72, 38 62 Z" fill="rgba(24,24,27,0.35)" />` : ''}
+
+            <!-- Animated Lip-Sync Mouth -->
+            <ellipse class="mouth-open" cx="60" cy="69" rx="7.5" ry="5.5" fill="#7f1d1d" />
+            <path d="M53 68 Q60 71 67 68" stroke="${isF ? '#be123c' : '#9a3412'}" stroke-width="1.8" fill="none" stroke-linecap="round" />
+          </g>
+        </svg>
+      `;
+    }
+
     function renderAgents(speakingName = '') {
+      const spkIdx = agents.findIndex(a => a.name === speakingName);
       const grid = document.getElementById('agentGrid');
-      grid.innerHTML = agents.map(a => `
-        <div class="agent-card ${a.isPA ? 'pa-card' : ''} ${speakingName === a.name ? 'speaking' : ''}" data-agent="${a.name}">
-          <span class="live-badge">${speakingName === a.name ? '● SPEAKING' : 'LISTENING'}</span>
-          <div class="avatar-wrap">
-            <div class="face-box">
-              <img class="avatar-img" src="${a.photo}" alt="${a.name}" loading="lazy" />
-              <div class="eye-blink-layer">
-                <span class="lid"></span>
-                <span class="lid"></span>
-              </div>
-              <div class="mouth-overlay"></div>
-            </div>
+      grid.innerHTML = agents.map((a, idx) => {
+        let lookClass = '';
+        if (spkIdx !== -1 && idx !== spkIdx) {
+          lookClass = (idx % 2 === 0 && spkIdx % 2 === 1) ? 'look-right' : 'look-left';
+        }
+        return `
+          <div class="agent-card ${a.isPA ? 'pa-card' : ''} ${speakingName === a.name ? 'speaking' : ''} ${lookClass}">
+            <span class="live-badge">${speakingName === a.name ? '● SPEAKING' : 'LISTENING'}</span>
+            <div class="avatar-stage">${buildAvatarSVG(a)}</div>
+            <div class="agent-name">${a.name}</div>
+            <div class="agent-role">${a.role}</div>
+            <div class="wave"><span></span><span></span><span></span><span></span></div>
           </div>
-          <div class="agent-name">${a.name}</div>
-          <div class="agent-role">${a.role}</div>
-          <div class="wave"><span></span><span></span><span></span><span></span></div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
     renderAgents();
 
     function showTab(id, btn) {
-      ['meeting', 'studio', 'accounts', 'memory'].forEach(t => {
-        document.getElementById('tab-' + t).classList.add('hidden');
-      });
+      ['meeting', 'studio', 'accounts', 'memory'].forEach(t => document.getElementById('tab-' + t).classList.add('hidden'));
       document.getElementById('tab-' + id).classList.remove('hidden');
       document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
@@ -336,7 +362,7 @@
       return { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token };
     }
 
-    function speakText(text, gender, agentName) {
+    function speakText(text, gender) {
       return new Promise(resolve => {
         if (!('speechSynthesis' in window)) return resolve();
         window.speechSynthesis.cancel();
@@ -346,16 +372,6 @@
         if (preferred) utter.voice = preferred;
         utter.pitch = gender === 'female' ? 1.18 : 0.92;
         utter.rate = 1.0;
-
-        // Extra lip-sync bounce on every spoken word boundary
-        utter.onboundary = () => {
-          const card = document.querySelector(`.agent-card[data-agent="${agentName}"] .mouth-overlay`);
-          if (card) {
-            card.style.height = (6 + Math.floor(Math.random() * 8)) + 'px';
-            setTimeout(() => { card.style.height = '4px'; }, 95);
-          }
-        };
-
         utter.onend = resolve;
         utter.onerror = resolve;
         window.speechSynthesis.speak(utter);
@@ -383,14 +399,13 @@
         log.innerHTML += `<div class="msg-item" style="color:#f87171;">${data.error}</div>`;
         return;
       }
-
       log.innerHTML = '';
       for (const line of data.dialogue) {
         const ag = agents.find(a => a.name === line.agent) || agents[0];
         renderAgents(ag.name);
         log.innerHTML += `<div class="msg-item"><b>${line.agent} (${line.role}):</b> ${line.text}</div>`;
         log.scrollTop = log.scrollHeight;
-        await speakText(line.text, ag.gender, ag.name);
+        await speakText(line.text, ag.gender);
       }
       renderAgents('');
     }
@@ -401,7 +416,7 @@
       const log = document.getElementById('meetingLog');
       log.innerHTML += `<div class="msg-item"><b>Ananya Verma (PA):</b> ${text}</div>`;
       log.scrollTop = log.scrollHeight;
-      await speakText(text, 'female', 'Ananya Verma');
+      await speakText(text, 'female');
       renderAgents('');
     }
 
@@ -425,7 +440,7 @@
       `;
     }
 
-    async function loadUserData() {
+async function loadUserData() {
       const res = await fetch(window.API_BASE_URL + '/api/data', { headers: authHeaders() });
       if (!res.ok) return;
       const data = await res.json();
@@ -466,3 +481,7 @@
   </script>
 </body>
 </html>
+
+
+
+    
