@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI-Office | 7-Agent Social Media Team</title>
+  <script src="config.js"></script>
+  <style>
+    :root {
+      --bg: #070b14; --panel: #0f172a; --card: #1e293b; --accent: #3b82f6;
+      --purple: #8b5cf6; --green: #22c55e; --text: #f8fafc; --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      padding: 12px 18px; background: var(--panel); border-bottom: 1px solid #1e293b; gap: 10px;
+    }
+    .brand { font-weight: 700; font-size: 18px; }
+    .brand span { color: #60a5fa; }
+    .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      padding: 8px 14px; border: none; border-radius: 10px; cursor: pointer;
+      font-weight: 600; font-size: 13px; color: #fff; background: var(--accent);
+    }
+    .btn.secondary { background: #334155; }
+    .btn.pink { background: linear-gradient(90deg, #ec4899, #8b5cf6); }
+    .btn.danger { background: #dc2626; }
+    nav {
+      display: flex; gap: 8px; padding: 10px 16px; background: #0b1120;
+      border-bottom: 1px solid #1e293b; overflow-x: auto;
+    }
+    .tab {
+      padding: 8px 14px; border-radius: 999px; background: #1e293b; color: #cbd5e1;
+      border: none; cursor: pointer; font-size: 13px; white-space: nowrap;
+    }
+    .tab.active { background: var(--accent); color: #fff; font-weight: 600; }
+    main { max-width: 1200px; margin: 0 auto; padding: 16px; }
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px;
+    }
+    .agent-card {
+      background: var(--panel); border: 2px solid #1e293b; border-radius: 16px;
+      padding: 12px; text-align: center; transition: all 0.25s ease; position: relative;
+    }
+    .agent-card.speaking {
+      border-color: #38bdf8; box-shadow: 0 0 22px rgba(56, 189, 248, 0.45); transform: translateY(-3px);
+    }
+    .avatar {
+      width: 68px; height: 68px; margin: 0 auto 8px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center; font-size: 28px;
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6); position: relative;
+      animation: breathe 3s ease-in-out infinite;
+    }
+    .agent-card.speaking .avatar { animation: talkBounce 0.35s ease-in-out infinite alternate; }
+    @keyframes breathe { 0%,100% { transform: scale(1); } 50% { transform: scale(1.03); } }
+    @keyframes talkBounce { from { transform: scale(1.02); } to { transform: scale(1.08); } }
+    .eyes { font-size: 10px; letter-spacing: 8px; color: #0f172a; font-weight: 900; margin-top: -6px; }
+    .mouth {
+      width: 16px; height: 4px; background: #0f172a; border-radius: 99px;
+      margin: 4px auto 0; transition: height 0.1s;
+    }
+    .agent-card.speaking .mouth { height: 10px; }
+    .agent-name { font-weight: 700; font-size: 14px; }
+    .agent-role { font-size: 11px; color: var(--muted); }
+    .panel {
+      background: var(--panel); border: 1px solid #1e293b; border-radius: 16px;
+      padding: 16px; margin-top: 16px;
+    }
+    .log {
+      max-height: 260px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;
+      padding: 8px 0;
+    }
+    .msg-item { background: #1e293b; padding: 10px 12px; border-radius: 12px; font-size: 13px; line-height: 1.45; }
+    .msg-item b { color: #60a5fa; }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #334155;
+      background: #0b1120; color: #fff; font-size: 13px; margin-top: 6px; margin-bottom: 10px;
+    }
+    .hidden { display: none; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .row > * { flex: 1; min-width: 220px; }
+  </style>
+</head>
+<body>
+  <script>
+    if (!localStorage.getItem('ai_office_token')) {
+      window.location.href = '/login.html';
+    }
+  </script>
+
+  <header>
+    <div class="brand">AI-<span>Office</span> Conference Room</div>
+    <div class="top-actions">
+      <span id="userLabel" style="font-size:13px;color:#94a3b8;"></span>
+      <select id="langSelect" style="width:auto;margin:0;padding:6px 10px;">
+        <option value="Hinglish">Hinglish</option>
+        <option value="Hindi">Hindi</option>
+        <option value="English">English</option>
+      </select>
+      <button class="btn danger" onclick="logout()">Logout</button>
+    </div>
+  </header>
+
+  <nav>
+    <button class="tab active" onclick="showTab('meeting', this)">Meeting Room</button>
+    <button class="tab" onclick="showTab('studio', this)">16:9 → 9:16 Studio</button>
+    <button class="tab" onclick="showTab('accounts', this)">Multi-Accounts</button>
+    <button class="tab" onclick="showTab('memory', this)">Team Memory</button>
+  </nav>
+
+  <main>
+    <!-- MEETING ROOM -->
+    <section id="tab-meeting">
+      <div class="grid" id="agentGrid"></div>
+
+      <div class="panel">
+        <div class="row">
+          <input id="topicInput" placeholder="Meeting topic (e.g., Next viral YouTube 16:9 video & 9:16 reel)" />
+          <input id="geminiKeyOverride" type="password" placeholder="Optional: Your Gemini API Key" />
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <button class="btn" onclick="startMeeting()">Start Team Meeting</button>
+          <button class="btn pink" onclick="ananyaReport()">Ananya PA Report</button>
+          <button class="btn secondary" onclick="stopSpeech()">Stop Voice</button>
+        </div>
+        <div class="log" id="meetingLog">
+          <div class="msg-item"><b>System:</b> Start Team Meeting par click karein ya Ananya PA Report sunein!</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STUDIO -->
+    <section id="tab-studio" class="hidden">
+      <div class="panel">
+        <h3>16:9 Long Video → 9:16 Short/Reel Generator</h3>
+        <input id="studioTopic" placeholder="Video topic daalo (e.g., AI se paise kaise kamaye)" />
+        <button class="btn" onclick="generateStudio()">Generate Script + Thumbnail + SEO</button>
+        <div id="studioOutput" style="margin-top:14px;"></div>
+      </div>
+    </section>
+
+    <!-- ACCOUNTS -->
+    <section id="tab-accounts" class="hidden">
+      <div class="panel">
+        <h3>Connect Multi YouTube, Facebook & Instagram Accounts</h3>
+        <div class="row">
+          <select id="accPlatform">
+            <option value="YouTube">YouTube Channel</option>
+            <option value="Facebook">Facebook Page</option>
+            <option value="Instagram">Instagram Page</option>
+          </select>
+          <input id="accName" placeholder="Account / Page Name" />
+          <input id="accId" placeholder="Channel / Page ID (Optional)" />
+        </div>
+        <button class="btn" onclick="addAccount()">Add Account</button>
+        <div class="log" id="accountsList" style="margin-top:12px;"></div>
+      </div>
+    </section>
+
+    <!-- MEMORY -->
+    <section id="tab-memory" class="hidden">
+      <div class="panel">
+        <h3>Persistent Team Memory & Instructions</h3>
+        <input id="memoryInput" placeholder="Instruction likho (e.g., Hamesha 7 PM video post karo, energetic hook rakho)" />
+        <button class="btn" onclick="addMemory()">Save to Team Memory</button>
+        <div class="log" id="memoryList" style="margin-top:12px;"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const token = localStorage.getItem('ai_office_token');
+    const user = JSON.parse(localStorage.getItem('ai_office_user') || '{"name":"Boss"}');
+    document.getElementById('userLabel').innerText = 'Boss: ' + user.name;
+
+    const agents = [
+      { name: 'Aarav Sharma', role: 'Manager', icon: '👨‍💼', gender: 'male', color: '#2563eb' },
+      { name: 'Ananya Verma', role: 'Personal Assistant', icon: '👩‍💼', gender: 'female', color: '#ec4899' },
+      { name: 'Rohan Mehta', role: 'Script Writer', icon: '🧑‍💻', gender: 'male', color: '#0ea5e9' },
+      { name: 'Priya Patel', role: 'Video Producer', icon: '🎬', gender: 'female', color: '#8b5cf6' },
+      { name: 'Kabir Singh', role: 'Thumbnail Designer', icon: '🎨', gender: 'male', color: '#f59e0b' },
+      { name: 'Sneha Iyer', role: 'SEO & Analytics', icon: '📊', gender: 'female', color: '#10b981' },
+      { name: 'Vikram Joshi', role: 'Auto-Post Manager', icon: '🚀', gender: 'male', color: '#ef4444' }
+    ];
+
+    function renderAgents(speakingName = '') {
+      const grid = document.getElementById('agentGrid');
+      grid.innerHTML = agents.map(a => `
+        <div class="agent-card ${speakingName === a.name ? 'speaking' : ''}">
+          <div class="avatar" style="background:${a.color}">
+            <div>
+              <div>${a.icon}</div>
+              <div class="mouth"></div>
+            </div>
+          </div>
+          <div class="agent-name">${a.name}</div>
+          <div class="agent-role">${a.role}</div>
+        </div>
+      `).join('');
+    }
+    renderAgents();
+
+    function showTab(id, btn) {
+      ['meeting', 'studio', 'accounts', 'memory'].forEach(t => {
+        document.getElementById('tab-' + t).classList.add('hidden');
+      });
+      document.getElementById('tab-' + id).classList.remove('hidden');
+      document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function logout() {
+      localStorage.removeItem('ai_office_token');
+      localStorage.removeItem('ai_office_user');
+      window.location.href = '/login.html';
+    }
+
+    function authHeaders() {
+      return { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token };
+    }
+
+    function speakText(text, gender) {
+      return new Promise(resolve => {
+        if (!('speechSynthesis' in window)) return resolve();
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        const voices = window.speechSynthesis.getVoices();
+        const preferred = voices.find(v =>
+          v.lang.includes('hi') || v.lang.includes('en-IN')
+        );
+        if (preferred) utter.voice = preferred;
+        utter.pitch = gender === 'female' ? 1.18 : 0.92;
+        utter.rate = 1.0;
+        utter.onend = resolve;
+        utter.onerror = resolve;
+        window.speechSynthesis.speak(utter);
+      });
+    }
+
+    function stopSpeech() {
+      window.speechSynthesis.cancel();
+      renderAgents('');
+    }
+
+    async function startMeeting() {
+      const log = document.getElementById('meetingLog');
+      log.innerHTML = '<div class="msg-item"><b>Aarav Sharma:</b> Meeting start ho rahi hai, team connect ho rahi hai...</div>';
+      const topic = document.getElementById('topicInput').value;
+      const language = document.getElementById('langSelect').value;
+      const apiKeyOverride = document.getElementById('geminiKeyOverride').value.trim();
+
+      const res = await fetch(window.API_BASE_URL + '/api/meeting', {
+        method: 'POST', headers: authHeaders(),
+        body: JSON.stringify({ topic, language, apiKeyOverride })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        log.innerHTML += `<div class="msg-item" style="color:#f87171;">${data.error}</div>`;
+        return;
+      }
+
+      log.innerHTML = '';
+      for (const line of data.dialogue) {
+        const ag = agents.find(a => a.name === line.agent) || agents[0];
+        renderAgents(ag.name);
+        log.innerHTML += `<div class="msg-item"><b>${line.agent} (${line.role}):</b> ${line.text}</div>`;
+        log.scrollTop = log.scrollHeight;
+        await speakText(line.text, ag.gender);
+      }
+      renderAgents('');
+    }
+
+    async function ananyaReport() {
+      const text = `Good day ${user.name}! Main aapki PA Ananya bol rahi hoon. Team ne saari planning, 16:9 script, 9:16 Reel aur SEO tags ready kar liye hain. Bas aap relax kijiye, main sab sambhal loongi!`;
+      renderAgents('Ananya Verma');
+      const log = document.getElementById('meetingLog');
+      log.innerHTML += `<div class="msg-item"><b>Ananya Verma (PA):</b> ${text}</div>`;
+      log.scrollTop = log.scrollHeight;
+      await speakText(text, 'female');
+      renderAgents('');
+    }
+
+    async function generateStudio() {
+      const topic = document.getElementById('studioTopic').value || 'AI Tools 2026';
+      const language = document.getElementById('langSelect').value;
+      const apiKeyOverride = document.getElementById('geminiKeyOverride').value.trim();
+      const out = document.getElementById('studioOutput');
+      out.innerHTML = 'Generating...';
+      const res = await fetch(window.API_BASE_URL + '/api/studio', {
+        method: 'POST', headers: authHeaders(),
+        body: JSON.stringify({ topic, language, apiKeyOverride })
+      });
+      const d = await res.json();
+      if (!res.ok) { out.innerHTML = d.error; return; }
+      out.innerHTML = `
+        <div class="msg-item"><b>16:9 Long Script:</b><br><pre style="white-space:pre-wrap;margin:4px 0;">${d.longScript}</pre></div>
+        <div class="msg-item"><b>9:16 Short/Reel Script:</b><br><pre style="white-space:pre-wrap;margin:4px 0;">${d.shortScript}</pre></div>
+        <div class="msg-item"><b>Thumbnail Concept:</b> ${d.thumbnail}</div>
+        <div class="msg-item"><b>SEO Tags:</b> ${d.seoTags}</div>
+      `;
+    }
+
+    async function loadUserData() {
+      const res = await fetch(window.API_BASE_URL + '/api/data', { headers: authHeaders() });
+      if (!res.ok) return;
+      const data = await res.json();
+      document.getElementById('accountsList').innerHTML = data.accounts.length
+        ? data.accounts.map(a => `<div class="msg-item"><b>${a.platform}:</b> ${a.name} (${a.channelId || 'No ID'})</div>`).join('')
+        : '<div class="msg-item">Abhi koi account connected nahi hai.</div>';
+      document.getElementById('memoryList').innerHTML = data.memory.length
+        ? data.memory.map(m => `<div class="msg-item">• ${m.text}</div>`).join('')
+        : '<div class="msg-item">Abhi koi instruction saved nahi hai.</div>';
+    }
+
+    async function addAccount() {
+      const platform = document.getElementById('accPlatform').value;
+      const name = document.getElementById('accName').value.trim();
+      const channelId = document.getElementById('accId').value.trim();
+      if (!name) return;
+      await fetch(window.API_BASE_URL + '/api/accounts', {
+        method: 'POST', headers: authHeaders(),
+        body: JSON.stringify({ platform, name, channelId })
+      });
+      document.getElementById('accName').value = '';
+      document.getElementById('accId').value = '';
+      loadUserData();
+    }
+
+    async function addMemory() {
+      const text = document.getElementById('memoryInput').value.trim();
+      if (!text) return;
+      await fetch(window.API_BASE_URL + '/api/memory', {
+        method: 'POST', headers: authHeaders(),
+        body: JSON.stringify({ text })
+      });
+      document.getElementById('memoryInput').value = '';
+      loadUserData();
+    }
+
+    loadUserData();
+  </script>
+</body>
+</html>

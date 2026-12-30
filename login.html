@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI-Office Login | 7-Agent Social Media Team</title>
+  <script src="config.js"></script>
+  <style>
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body {
+      margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      background: radial-gradient(circle at top right, #1e1b4b, #0f172a 55%, #020617);
+      color: #f8fafc; padding: 16px;
+    }
+    .card {
+      width: 100%; max-width: 420px; background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.2); border-radius: 20px; padding: 32px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6); backdrop-filter: blur(12px);
+    }
+    .badge {
+      display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: 12px;
+      background: rgba(59,130,246,0.2); color: #93c5fd; margin-bottom: 12px;
+    }
+    h1 { margin: 0 0 6px; font-size: 24px; }
+    p.sub { margin: 0 0 22px; color: #94a3b8; font-size: 14px; }
+    input {
+      width: 100%; padding: 13px 14px; margin-bottom: 12px; border-radius: 12px;
+      border: 1px solid #334155; background: #0f172a; color: #fff; font-size: 14px; outline: none;
+    }
+    input:focus { border-color: #60a5fa; }
+    button {
+      width: 100%; padding: 13px; border: none; border-radius: 12px;
+      background: linear-gradient(90deg, #3b82f6, #8b5cf6); color: #fff;
+      font-weight: 600; cursor: pointer; font-size: 15px; transition: opacity .2s;
+    }
+    button:hover { opacity: 0.92; }
+    .toggle { text-align: center; margin-top: 16px; font-size: 13px; color: #93c5fd; cursor: pointer; }
+    .msg { text-align: center; margin-top: 12px; font-size: 13px; color: #f87171; min-height: 18px; }
+    .hint { margin-top: 18px; font-size: 12px; color: #64748b; text-align: center; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div style="text-align:center;">
+      <span class="badge">AI-Office Conference Room</span>
+      <h1 id="title">Welcome Back, Boss</h1>
+      <p class="sub">Apne 7-Agent Social Media Office mein login karein</p>
+    </div>
+    <input type="text" id="name" placeholder="Aapka Naam (e.g. Rahul)" style="display:none;" />
+    <input type="email" id="email" placeholder="Email Address" required />
+    <input type="password" id="password" placeholder="Password" required />
+    <button onclick="submitAuth()" id="btn">Login to AI-Office</button>
+    <div class="toggle" onclick="toggleMode()" id="toggleText">Naya account banana hai? Signup karein</div>
+    <div class="msg" id="msg"></div>
+    <div class="hint">Backend: <span id="apiUrlLabel"></span></div>
+  </div>
+
+  <script>
+    document.getElementById('apiUrlLabel').innerText = window.API_BASE_URL;
+    if (localStorage.getItem('ai_office_token')) {
+      window.location.href = '/index.html';
+    }
+
+    let isSignup = false;
+    function toggleMode() {
+      isSignup = !isSignup;
+      document.getElementById('title').innerText = isSignup ? 'Create AI-Office Account' : 'Welcome Back, Boss';
+      document.getElementById('name').style.display = isSignup ? 'block' : 'none';
+      document.getElementById('btn').innerText = isSignup ? 'Signup & Enter Office' : 'Login to AI-Office';
+      document.getElementById('toggleText').innerText = isSignup ? 'Pehle se account hai? Login karein' : 'Naya account banana hai? Signup karein';
+      document.getElementById('msg').innerText = '';
+    }
+
+    async function submitAuth() {
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      const msg = document.getElementById('msg');
+      msg.innerText = 'Connecting...';
+
+      const endpoint = isSignup ? '/api/auth/signup' : '/api/auth/login';
+      try {
+        const res = await fetch(window.API_BASE_URL + endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email, password })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          msg.innerText = data.error || 'Login failed';
+          return;
+        }
+        localStorage.setItem('ai_office_token', data.token);
+        localStorage.setItem('ai_office_user', JSON.stringify(data.user));
+        window.location.href = '/index.html';
+      } catch (e) {
+        msg.innerText = 'Backend connect nahi ho paya! config.js mein Render URL check karein.';
+      }
+    }
+  </script>
+</body>
+</html>
