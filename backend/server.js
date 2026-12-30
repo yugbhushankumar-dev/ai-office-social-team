@@ -26,7 +26,7 @@ app.use(express.json({ limit: '5mb' }));
 const PORT = process.env.PORT || 3000;
 const JWT_SECRET = process.env.JWT_SECRET || 'ai_office_secret_key_change_me';
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY || '';
-const genAI = new GoogleGenerativeAI(GEMINI_API_KEY);
+const MODEL_NAME = 'gemini-3.5-flash-lite';
 
 // Simple persistent JSON DB (Use MongoDB/PostgreSQL for large scale production)
 const DB_FILE = path.join(__dirname, 'db.json');
@@ -54,7 +54,12 @@ function authMiddleware(req, res, next) {
 }
 
 app.get('/', (req, res) => {
-  res.json({ status: 'OK', service: 'AI-Office 7-Agent Backend is running!', time: new Date().toISOString() });
+  res.json({
+    status: 'OK',
+    service: 'AI-Office 7-Agent Backend is running!',
+    model: MODEL_NAME,
+    time: new Date().toISOString()
+  });
 });
 
 // --- AUTH ---
@@ -195,7 +200,7 @@ app.post('/api/meeting', authMiddleware, async (req, res) => {
 
   try {
     const client = new GoogleGenerativeAI(activeKey);
-    const model = client.getGenerativeModel({ model: 'gemini-2.5-flash' });
+    const model = client.getGenerativeModel({ model: MODEL_NAME });
     const prompt = `
 You are simulating a live, realistic Indian AI-Office video conferencing meeting with 7 agents.
 Agents:
@@ -216,9 +221,10 @@ Return ONLY a valid JSON array of exactly 7 objects (no markdown fences):
 [{"agent":"Aarav Sharma","role":"Manager","text":"..."}]
 `;
     const result = await model.generateContent(prompt);
-    const raw = result.response.text().replace(/```json|```/g, '').trim();
-    const dialogue = JSON.parse(raw);
-    res.json({ source: 'gemini', dialogue });
+    const text = result.response.text().replace(/```json|```/g, '').trim();
+    const jsonMatch = text.match(/\[[\s\S]*\]/);
+    const dialogue = JSON.parse(jsonMatch ? jsonMatch[0] : text);
+    res.json({ source: 'gemini', model: MODEL_NAME, dialogue });
   } catch (err) {
     res.status(500).json({ error: 'Gemini API error: ' + err.message });
   }
@@ -230,26 +236,22 @@ app.post('/api/studio', authMiddleware, async (req, res) => {
   const activeKey = apiKeyOverride || GEMINI_API_KEY;
   if (!activeKey) {
     return res.json({
-      longScript: `[16:9 Long Video Script for: ${topic}]
-0:00 Hook: Kya aap jaante hain ${topic} se aap 10x fast grow kar sakte hain?
-0:30 Main Value: Step 1, Step 2, Step 3 detailed explanation.
-4:00 Call to Action: Subscribe & share karein!`,
-      shortScript: `[9:16 Short/Reel Script - Auto Cut]
-0:00 Fast Hook: Stop scrolling! ${topic} ka sabse bada secret...
-0:45 Ending: Full video YouTube channel par dekhein!`,
+      longScript: `[16:9 Long Video Script for: ${topic}]\n0:00 Hook: Kya aap jaante hain ${topic} se aap 10x fast grow kar sakte hain?\n0:30 Main Value: Step 1, Step 2, Step 3 detailed explanation.\n4:00 Call to Action: Subscribe & share karein!`,
+      shortScript: `[9:16 Short/Reel Script - Auto Cut]\n0:00 Fast Hook: Stop scrolling! ${topic} ka sabse bada secret...\n0:45 Ending: Full video YouTube channel par dekhein!`,
       thumbnail: `Bold yellow text "${topic}", shocked expressive face, dark blue-purple gradient background, high contrast.`,
       seoTags: `${topic}, viral video, youtube growth, hindi tutorial, shorts, reels`
     });
   }
   try {
     const client = new GoogleGenerativeAI(activeKey);
-    const model = client.getGenerativeModel({ model: 'gemini-2.5-flash' });
+    const model = client.getGenerativeModel({ model: MODEL_NAME });
     const prompt = `Create a content pack in ${language || 'Hinglish'} for topic: "${topic}".
 Return ONLY valid JSON:
 {"longScript":"...","shortScript":"...","thumbnail":"...","seoTags":"..."}`;
     const result = await model.generateContent(prompt);
-    const raw = result.response.text().replace(/```json|```/g, '').trim();
-    res.json(JSON.parse(raw));
+    const text = result.response.text().replace(/```json|```/g, '').trim();
+    const jsonMatch = text.match(/\{[\s\S]*\}/);
+    res.json(JSON.parse(jsonMatch ? jsonMatch[0] : text));
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -275,4 +277,4 @@ cron.schedule('0 9 * * *', () => {
   console.log('[AI-Office Cron] Daily 9 AM auto-script & schedule check running...');
 });
 
-app.listen(PORT, () => console.log(`AI-Office Backend running on port ${PORT}`));
+app.listen(PORT, () => console.log(`AI-Office Backend running on port ${PORT} with ${MODEL_NAME}`));
