@@ -14,146 +14,127 @@
     body { margin: 0; background: var(--bg); color: var(--text); }
     header {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      padding: 12px 18px; background: var(--panel); border-bottom: 1px solid #1e293b; gap: 10px;
+      padding: 10px 16px; background: var(--panel); border-bottom: 1px solid #1e293b; gap: 8px;
     }
-    .brand { font-weight: 700; font-size: 18px; }
+    .brand { font-weight: 700; font-size: 17px; }
     .brand span { color: #60a5fa; }
     .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .btn {
-      padding: 9px 15px; border: none; border-radius: 10px; cursor: pointer;
+      padding: 8px 14px; border: none; border-radius: 10px; cursor: pointer;
       font-weight: 600; font-size: 13px; color: #fff; background: var(--accent);
+      transition: transform 0.12s;
     }
+    .btn:active { transform: scale(0.97); }
     .btn.secondary { background: #334155; }
+    .btn.green { background: #10b981; }
     .btn.pink { background: linear-gradient(90deg, #ec4899, #8b5cf6); }
     .btn.danger { background: #dc2626; }
     nav {
-      display: flex; gap: 8px; padding: 10px 16px; background: #090e1a;
+      display: flex; gap: 8px; padding: 8px 14px; background: #090e1a;
       border-bottom: 1px solid #1e293b; overflow-x: auto;
     }
     .tab {
-      padding: 8px 14px; border-radius: 999px; background: #1e293b; color: #cbd5e1;
-      border: none; cursor: pointer; font-size: 13px; white-space: nowrap;
+      padding: 7px 13px; border-radius: 999px; background: #1e293b; color: #cbd5e1;
+      border: none; cursor: pointer; font-size: 12px; white-space: nowrap;
     }
     .tab.active { background: var(--accent); color: #fff; font-weight: 600; }
-    main { max-width: 1200px; margin: 0 auto; padding: 16px; }
+    main { max-width: 1200px; margin: 0 auto; padding: 10px 12px; }
 
+    /* STICKY AGENT GRID — niche text aane par agents upar nahi bhagenge */
+    .sticky-agents {
+      position: sticky; top: 0; z-index: 20;
+      background: var(--bg); padding: 8px 0 10px;
+      border-bottom: 1px solid #1e293b;
+    }
     .grid {
-      display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
     }
     @media (min-width: 768px) {
-      .grid { grid-template-columns: repeat(4, 1fr); }
+      .grid { grid-template-columns: repeat(7, 1fr); gap: 10px; }
     }
     .agent-card {
       background: linear-gradient(180deg, #162038, #0f172a);
-      border: 2px solid #1e293b; border-radius: 18px;
-      padding: 12px 10px 14px; text-align: center;
-      transition: all 0.3s ease; position: relative; overflow: hidden;
+      border: 2px solid #1e293b; border-radius: 14px;
+      padding: 6px 4px 8px; text-align: center;
+      transition: all 0.25s ease; position: relative; overflow: hidden;
     }
-    .agent-card.pa-card { border-color: rgba(236, 72, 153, 0.5); }
+    .agent-card.pa-card { border-color: rgba(236, 72, 153, 0.55); }
     .agent-card.speaking {
       border-color: #38bdf8;
-      box-shadow: 0 0 28px rgba(56, 189, 248, 0.55);
-      transform: translateY(-4px) scale(1.02);
-      z-index: 2;
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.6);
+      transform: translateY(-2px) scale(1.03);
+      z-index: 3;
     }
     .agent-card.pa-card.speaking {
       border-color: #ec4899;
-      box-shadow: 0 0 30px rgba(236, 72, 153, 0.65);
+      box-shadow: 0 0 24px rgba(236, 72, 153, 0.65);
     }
 
     .live-badge {
-      position: absolute; top: 8px; right: 8px; font-size: 9px; font-weight: 700;
-      padding: 3px 7px; border-radius: 999px; background: rgba(15, 23, 42, 0.9);
-      color: #4ade80; border: 1px solid rgba(74, 222, 128, 0.4); z-index: 3;
+      position: absolute; top: 4px; right: 4px; font-size: 7px; font-weight: 700;
+      padding: 2px 5px; border-radius: 999px; background: rgba(15, 23, 42, 0.9);
+      color: #4ade80; z-index: 3;
     }
-    .agent-card.speaking .live-badge { background: #ef4444; color: #fff; border-color: #ef4444; }
+    .agent-card.speaking .live-badge { background: #ef4444; color: #fff; }
 
     .avatar-stage {
-      width: 112px; height: 112px; margin: 4px auto 8px;
-      border-radius: 50%; background: radial-gradient(circle at top, #1e293b, #0b1120);
-      border: 3px solid #334155; overflow: hidden;
-      transition: transform 0.4s ease;
+      width: 64px; height: 64px; margin: 4px auto 4px;
+      border-radius: 50%; border: 2px solid #334155;
+      overflow: hidden; background: #0b1120;
+      transition: transform 0.3s ease;
+    }
+    @media (min-width: 768px) {
+      .avatar-stage { width: 84px; height: 84px; }
     }
     .agent-card.pa-card .avatar-stage { border-color: #ec4899; }
-    .agent-card.speaking .avatar-stage { border-color: #38bdf8; }
-    .agent-card.look-left .head-group { transform: translateX(-3px) rotate(-4deg); }
-    .agent-card.look-right .head-group { transform: translateX(3px) rotate(4deg); }
-    .head-group {
-      transform-origin: 60px 68px;
-      transition: transform 0.45s cubic-bezier(.22,1,.36,1);
+    .agent-card.speaking .avatar-stage {
+      border-color: #38bdf8;
+      animation: speakPulse 0.8s ease-in-out infinite alternate;
+    }
+    @keyframes speakPulse { from { transform: scale(1); } to { transform: scale(1.06); } }
+
+    .avatar-img {
+      width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block;
     }
 
-    /* Real Smooth Eye Blink */
-    .eye-lid {
-      transform-box: fill-box; transform-origin: center;
-      animation: realBlink 4.6s infinite;
-    }
-    .agent-card:nth-child(2) .eye-lid { animation-delay: 1.2s; animation-duration: 5.1s; }
-    .agent-card:nth-child(3) .eye-lid { animation-delay: 2.3s; animation-duration: 4.0s; }
-    .agent-card:nth-child(4) .eye-lid { animation-delay: 0.6s; animation-duration: 5.6s; }
-    .agent-card:nth-child(5) .eye-lid { animation-delay: 3.1s; animation-duration: 4.5s; }
-    .agent-card:nth-child(6) .eye-lid { animation-delay: 1.8s; animation-duration: 4.9s; }
-    .agent-card:nth-child(7) .eye-lid { animation-delay: 2.7s; animation-duration: 4.2s; }
-
-    @keyframes realBlink {
-      0%, 92%, 100% { transform: scaleY(1); }
-      95% { transform: scaleY(0.08); }
-    }
-
-    /* Speaking Lip-Sync */
-    .mouth-open {
-      transform-box: fill-box; transform-origin: center top;
-      transform: scaleY(0.25); transition: transform 0.08s ease;
-    }
-    .agent-card.speaking .mouth-open {
-      animation: talkMouth 0.22s ease-in-out infinite alternate;
-    }
-    @keyframes talkMouth {
-      0% { transform: scaleY(0.35) scaleX(0.95); }
-      50% { transform: scaleY(1.25) scaleX(1.05); }
-      100% { transform: scaleY(0.75) scaleX(1.0); }
-    }
-
-    .agent-card.speaking .head-group {
-      animation: speakNod 0.9s ease-in-out infinite alternate;
-    }
-    @keyframes speakNod {
-      from { transform: translateY(0px) rotate(-1.5deg); }
-      to { transform: translateY(-2.5px) rotate(1.5deg); }
-    }
-
+    /* Waveform bars when speaking */
     .wave {
-      display: none; justify-content: center; align-items: flex-end; gap: 3px;
-      height: 14px; margin-top: 6px;
+      display: none; justify-content: center; align-items: flex-end; gap: 2px;
+      height: 10px; margin-top: 3px;
     }
     .agent-card.speaking .wave { display: flex; }
     .wave span {
-      width: 3px; background: #38bdf8; border-radius: 3px;
-      animation: eq 0.55s ease-in-out infinite alternate;
+      width: 2.5px; background: #38bdf8; border-radius: 2px;
+      animation: eq 0.5s ease-in-out infinite alternate;
     }
     .agent-card.pa-card.speaking .wave span { background: #f472b6; }
-    .wave span:nth-child(2) { animation-delay: 0.15s; height: 10px; }
-    .wave span:nth-child(3) { animation-delay: 0.3s; height: 14px; }
-    .wave span:nth-child(4) { animation-delay: 0.1s; height: 8px; }
-    @keyframes eq { from { height: 4px; } to { height: 14px; } }
+    .wave span:nth-child(2) { animation-delay: 0.12s; height: 8px; }
+    .wave span:nth-child(3) { animation-delay: 0.25s; height: 10px; }
+    .wave span:nth-child(4) { animation-delay: 0.1s; height: 6px; }
+    @keyframes eq { from { height: 3px; } to { height: 10px; } }
 
-    .agent-name { font-weight: 700; font-size: 14px; }
-    .agent-role { font-size: 11px; color: var(--muted); }
+    .agent-name { font-weight: 700; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .agent-role { font-size: 9px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .panel {
       background: var(--panel); border: 1px solid #1e293b; border-radius: 16px;
-      padding: 16px; margin-top: 16px;
+      padding: 14px; margin-top: 10px;
     }
-    .log { max-height: 260px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 8px 0; }
+    .log {
+      max-height: 290px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;
+      padding: 6px 0;
+    }
     .msg-item { background: #1e293b; padding: 10px 12px; border-radius: 12px; font-size: 13px; line-height: 1.45; }
     .msg-item b { color: #60a5fa; }
     input, select, textarea {
-      width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #334155;
-      background: #0b1120; color: #fff; font-size: 13px; margin-top: 6px; margin-bottom: 10px;
+      width: 100%; padding: 9px 11px; border-radius: 10px; border: 1px solid #334155;
+      background: #0b1120; color: #fff; font-size: 13px; margin-top: 4px; margin-bottom: 8px;
     }
     .hidden { display: none; }
-    .row { display: flex; gap: 10px; flex-wrap: wrap; }
-    .row > * { flex: 1; min-width: 220px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .row > * { flex: 1; min-width: 180px; }
+    .speed-box { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+    .speed-box input { margin: 0; flex: 1; }
   </style>
 </head>
 <body>
@@ -166,8 +147,8 @@
   <header>
     <div class="brand">AI-<span>Office</span> Conference Room</div>
     <div class="top-actions">
-      <span id="userLabel" style="font-size:13px;color:#94a3b8;"></span>
-      <select id="langSelect" style="width:auto;margin:0;padding:6px 10px;">
+      <span id="userLabel" style="font-size:12px;color:#94a3b8;"></span>
+      <select id="langSelect" style="width:auto;margin:0;padding:5px 8px;">
         <option value="Hinglish">Hinglish</option>
         <option value="Hindi">Hindi</option>
         <option value="English">English</option>
@@ -185,20 +166,27 @@
 
   <main>
     <section id="tab-meeting">
-      <div class="grid" id="agentGrid"></div>
+      <div class="sticky-agents">
+        <div class="grid" id="agentGrid"></div>
+      </div>
 
       <div class="panel">
         <div class="row">
           <input id="topicInput" placeholder="Meeting topic (e.g., Next viral YouTube 16:9 video & 9:16 reel)" />
           <input id="geminiKeyOverride" type="password" placeholder="Optional: Your Gemini API Key" />
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+        <div class="speed-box">
+          <span>Voice Speed: <b id="speedVal">0.88x</b></span>
+          <input type="range" id="voiceSpeed" min="0.7" max="1.15" step="0.02" value="0.88" oninput="document.getElementById('speedVal').innerText = this.value + 'x'" />
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
           <button class="btn" onclick="startMeeting()">Start Team Meeting</button>
+          <button class="btn green" onclick="playTeamIntro()">Play Real Team Intro</button>
           <button class="btn pink" onclick="ananyaReport()">Ananya PA Report</button>
-          <button class="btn secondary" onclick="stopSpeech()">Stop Voice</button>
+          <button class="btn secondary" onclick="stopAllAudio()">Stop Voice</button>
         </div>
         <div class="log" id="meetingLog">
-          <div class="msg-item"><b>System:</b> Start Team Meeting par click karein ya Ananya PA Report sunein!</div>
+          <div class="msg-item"><b>System:</b> Real Indian photos & voices wired hain! <b>Play Real Team Intro</b> ya <b>Start Team Meeting</b> par click karein.</div>
         </div>
       </div>
     </section>
@@ -244,104 +232,32 @@
     const user = JSON.parse(localStorage.getItem('ai_office_user') || '{"name":"Boss"}');
     document.getElementById('userLabel').innerText = 'Boss: ' + user.name;
 
+    // Colab se bani hui Real Indian Images & MP3 Voices wired hain
     const agents = [
-      { name: 'Aarav Sharma', role: 'Manager', gender: 'male', skin: '#d8a074', shirt: '#1e3a8a', hair: '#18181b', beard: true },
-      { name: 'Ananya Verma', role: 'Personal Assistant', gender: 'female', isPA: true, skin: '#e2ae86', shirt: '#be185d', hair: '#111827', bindi: true },
-      { name: 'Rohan Mehta', role: 'Script Writer', gender: 'male', skin: '#d1986e', shirt: '#0f766e', hair: '#1f2937', glasses: true },
-      { name: 'Priya Patel', role: 'Video Producer', gender: 'female', skin: '#d9a47a', shirt: '#6d28d9', hair: '#1c1917', bindi: false },
-      { name: 'Kabir Singh', role: 'Thumbnail Designer', gender: 'male', skin: '#c98e63', shirt: '#b45309', hair: '#09090b', beard: true },
-      { name: 'Sneha Iyer', role: 'SEO & Analytics', gender: 'female', skin: '#d49d73', shirt: '#047857', hair: '#18181b', bindi: true },
-      { name: 'Vikram Joshi', role: 'Auto-Post Manager', gender: 'male', skin: '#d6a076', shirt: '#991b1b', hair: '#111827', beard: false }
+      { name: 'Aarav Sharma', role: 'Manager', gender: 'male', pitch: 0.78, rateOffset: -0.02, photo: 'images/aarav_manager.png', introAudio: 'voices/aarav_manager.mp3' },
+      { name: 'Ananya Verma', role: 'Personal Assistant', gender: 'female', isPA: true, pitch: 1.18, rateOffset: 0.0, photo: 'images/ananya_pa.png', introAudio: 'voices/ananya_pa.mp3' },
+      { name: 'Rohan Mehta', role: 'Script Writer', gender: 'male', pitch: 0.90, rateOffset: 0.03, photo: 'images/rohan_script.png', introAudio: 'voices/rohan_script.mp3' },
+      { name: 'Priya Patel', role: 'Video Producer', gender: 'female', pitch: 1.08, rateOffset: 0.02, photo: 'images/priya_video.png', introAudio: 'voices/priya_video.mp3' },
+      { name: 'Kabir Singh', role: 'Thumbnail Designer', gender: 'male', pitch: 0.84, rateOffset: 0.01, photo: 'images/kabir_thumbnail.png', introAudio: 'voices/kabir_thumbnail.mp3' },
+      { name: 'Sneha Iyer', role: 'SEO & Analytics', gender: 'female', pitch: 1.24, rateOffset: -0.02, photo: 'images/sneha_seo.png', introAudio: 'voices/sneha_seo.mp3' },
+      { name: 'Vikram Joshi', role: 'Auto-Post Manager', gender: 'male', pitch: 0.72, rateOffset: -0.01, photo: 'images/vikram_autopost.png', introAudio: 'voices/vikram_autopost.mp3' }
     ];
 
-    function buildAvatarSVG(a) {
-      const isF = a.gender === 'female';
-      return `
-        <svg viewBox="0 0 120 120" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
-          <!-- Shoulders / Outfit -->
-          <path d="M18 122 C20 92, 42 84, 60 84 C78 84, 100 92, 102 122 Z" fill="${a.shirt}" />
-          <path d="M48 84 L60 104 L72 84 Z" fill="${isF ? '#fdf2f8' : '#e2e8f0'}" />
-
-          <!-- Head Group (nods when speaking, turns toward speaker when listening) -->
-          <g class="head-group">
-            <!-- Long hair behind for Indian girls -->
-            ${isF ? `<path d="M26 48 C24 85, 32 95, 42 92 L78 92 C88 95, 96 85, 94 48 Z" fill="${a.hair}" />` : ''}
-
-            <!-- Neck -->
-            <rect x="52" y="72" width="16" height="16" rx="6" fill="${a.skin}" />
-
-            <!-- Ears -->
-            <circle cx="33" cy="56" r="5" fill="${a.skin}" />
-            <circle cx="87" cy="56" r="5" fill="${a.skin}" />
-            ${isF ? `<circle cx="33" cy="61" r="2.2" fill="#facc15" /><circle cx="87" cy="61" r="2.2" fill="#facc15" />` : ''}
-
-            <!-- Face -->
-            <ellipse cx="60" cy="54" rx="26" ry="30" fill="${a.skin}" />
-
-            <!-- Hair Top -->
-            ${isF
-              ? `<path d="M33 50 C32 24, 50 18, 60 20 C72 18, 88 26, 87 50 C82 34, 68 30, 60 32 C48 30, 38 35, 33 50 Z" fill="${a.hair}" />`
-              : `<path d="M34 49 C32 23, 48 16, 62 18 C78 18, 89 28, 86 49 C81 36, 70 30, 60 30 C48 30, 38 36, 34 49 Z" fill="${a.hair}" />`
-            }
-
-            <!-- Bindi for Indian female agents -->
-            ${a.bindi ? `<circle cx="60" cy="40" r="1.9" fill="#dc2626" />` : ''}
-
-            <!-- Eyebrows -->
-            <path d="M42 46 Q48 43 54 46" stroke="${a.hair}" stroke-width="2.2" fill="none" stroke-linecap="round" />
-            <path d="M66 46 Q72 43 78 46" stroke="${a.hair}" stroke-width="2.2" fill="none" stroke-linecap="round" />
-
-            <!-- Real Blinking Eyes -->
-            <g class="eye-lid">
-              <ellipse cx="48" cy="53" rx="4.4" ry="3.2" fill="#fff" />
-              <circle cx="48.5" cy="53" r="2.2" fill="#18181b" />
-              <circle cx="49.3" cy="52.2" r="0.8" fill="#fff" />
-            </g>
-            <g class="eye-lid">
-              <ellipse cx="72" cy="53" rx="4.4" ry="3.2" fill="#fff" />
-              <circle cx="71.5" cy="53" r="2.2" fill="#18181b" />
-              <circle cx="72.3" cy="52.2" r="0.8" fill="#fff" />
-            </g>
-
-            <!-- Glasses for Rohan -->
-            ${a.glasses ? `
-              <rect x="41" y="48" width="14" height="10" rx="3" fill="none" stroke="#1e293b" stroke-width="1.8" />
-              <rect x="65" y="48" width="14" height="10" rx="3" fill="none" stroke="#1e293b" stroke-width="1.8" />
-              <line x1="55" y1="53" x2="65" y2="53" stroke="#1e293b" stroke-width="1.8" />
-            ` : ''}
-
-            <!-- Nose -->
-            <path d="M60 54 L58 62 Q60 64 62 62" stroke="#a66f46" stroke-width="1.5" fill="none" stroke-linecap="round" />
-
-            <!-- Subtle Beard -->
-            ${a.beard ? `<path d="M38 62 C38 80, 50 85, 60 85 C70 85, 82 80, 82 62 C78 72, 70 76, 60 76 C50 76, 42 72, 38 62 Z" fill="rgba(24,24,27,0.35)" />` : ''}
-
-            <!-- Animated Lip-Sync Mouth -->
-            <ellipse class="mouth-open" cx="60" cy="69" rx="7.5" ry="5.5" fill="#7f1d1d" />
-            <path d="M53 68 Q60 71 67 68" stroke="${isF ? '#be123c' : '#9a3412'}" stroke-width="1.8" fill="none" stroke-linecap="round" />
-          </g>
-        </svg>
-      `;
-    }
+    let currentAudio = null;
 
     function renderAgents(speakingName = '') {
-      const spkIdx = agents.findIndex(a => a.name === speakingName);
       const grid = document.getElementById('agentGrid');
-      grid.innerHTML = agents.map((a, idx) => {
-        let lookClass = '';
-        if (spkIdx !== -1 && idx !== spkIdx) {
-          lookClass = (idx % 2 === 0 && spkIdx % 2 === 1) ? 'look-right' : 'look-left';
-        }
-        return `
-          <div class="agent-card ${a.isPA ? 'pa-card' : ''} ${speakingName === a.name ? 'speaking' : ''} ${lookClass}">
-            <span class="live-badge">${speakingName === a.name ? '● SPEAKING' : 'LISTENING'}</span>
-            <div class="avatar-stage">${buildAvatarSVG(a)}</div>
-            <div class="agent-name">${a.name}</div>
-            <div class="agent-role">${a.role}</div>
-            <div class="wave"><span></span><span></span><span></span><span></span></div>
+      grid.innerHTML = agents.map(a => `
+        <div class="agent-card ${a.isPA ? 'pa-card' : ''} ${speakingName === a.name ? 'speaking' : ''}">
+          <span class="live-badge">${speakingName === a.name ? 'LIVE' : 'ON'}</span>
+          <div class="avatar-stage">
+            <img class="avatar-img" src="${a.photo}" alt="${a.name}" />
           </div>
-        `;
-      }).join('');
+          <div class="agent-name">${a.name.split(' ')[0]}</div>
+          <div class="agent-role">${a.role}</div>
+          <div class="wave"><span></span><span></span><span></span><span></span></div>
+        </div>
+      `).join('');
     }
     renderAgents();
 
@@ -362,28 +278,90 @@
       return { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token };
     }
 
-    function speakText(text, gender) {
+    function stopAllAudio() {
+      if (currentAudio) {
+        currentAudio.pause();
+        currentAudio.currentTime = 0;
+        currentAudio = null;
+      }
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      renderAgents('');
+    }
+
+    function playMp3(src) {
+      return new Promise(resolve => {
+        stopAllAudio();
+        const audio = new Audio(src);
+        currentAudio = audio;
+        audio.onended = () => { currentAudio = null; resolve(true); };
+        audio.onerror = () => { currentAudio = null; resolve(false); };
+        audio.play().catch(() => { currentAudio = null; resolve(false); });
+      });
+    }
+
+    let cachedVoices = [];
+    function loadVoices() {
+      if ('speechSynthesis' in window) cachedVoices = window.speechSynthesis.getVoices() || [];
+    }
+    if ('speechSynthesis' in window) {
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    function pickVoiceForAgent(agent) {
+      if (!cachedVoices.length) loadVoices();
+      const indian = cachedVoices.filter(v =>
+        v.lang.toLowerCase().includes('hi-in') ||
+        v.lang.toLowerCase().includes('en-in') ||
+        v.lang.toLowerCase().startsWith('hi')
+      );
+      const pool = indian.length ? indian : cachedVoices;
+      if (agent.gender === 'male') {
+        const male = pool.find(v => /male|ravi|prabhat|madhur|daniel|david|hemant/i.test(v.name));
+        if (male) return male;
+      } else {
+        const female = pool.find(v => /female|swara|neerja|kalpana|lekha|heera|zira/i.test(v.name));
+        if (female) return female;
+      }
+      const idx = agents.findIndex(a => a.name === agent.name);
+      return pool[idx % pool.length] || null;
+    }
+
+    function speakText(text, agent) {
       return new Promise(resolve => {
         if (!('speechSynthesis' in window)) return resolve();
         window.speechSynthesis.cancel();
         const utter = new SpeechSynthesisUtterance(text);
-        const voices = window.speechSynthesis.getVoices();
-        const preferred = voices.find(v => v.lang.includes('hi') || v.lang.includes('en-IN'));
-        if (preferred) utter.voice = preferred;
-        utter.pitch = gender === 'female' ? 1.18 : 0.92;
-        utter.rate = 1.0;
+        const v = pickVoiceForAgent(agent);
+        if (v) { utter.voice = v; utter.lang = v.lang; }
+        else { utter.lang = 'hi-IN'; }
+        const baseRate = parseFloat(document.getElementById('voiceSpeed').value) || 0.88;
+        utter.rate = Math.max(0.7, Math.min(1.2, baseRate + (agent.rateOffset || 0)));
+        utter.pitch = agent.pitch || (agent.gender === 'female' ? 1.15 : 0.82);
         utter.onend = resolve;
         utter.onerror = resolve;
         window.speechSynthesis.speak(utter);
       });
     }
 
-    function stopSpeech() {
-      window.speechSynthesis.cancel();
+    // Play all 7 Colab-generated natural Indian MP3 voice clips one by one
+    async function playTeamIntro() {
+      const log = document.getElementById('meetingLog');
+      log.innerHTML = '';
+      for (const ag of agents) {
+        renderAgents(ag.name);
+        log.innerHTML += `<div class="msg-item"><b>${ag.name} (${ag.role}):</b> Playing real Indian voice intro...</div>`;
+        log.scrollTop = log.scrollHeight;
+        const ok = await playMp3(ag.introAudio);
+        if (!ok) {
+          log.innerHTML += `<div class="msg-item" style="color:#f87171;">${ag.introAudio} file nahi mili! Check karein ki frontend/voices/ folder mein uploaded hai.</div>`;
+        }
+      }
       renderAgents('');
     }
 
     async function startMeeting() {
+      stopAllAudio();
       const log = document.getElementById('meetingLog');
       log.innerHTML = '<div class="msg-item"><b>Aarav Sharma:</b> Meeting start ho rahi hai, team connect ho rahi hai...</div>';
       const topic = document.getElementById('topicInput').value;
@@ -405,18 +383,20 @@
         renderAgents(ag.name);
         log.innerHTML += `<div class="msg-item"><b>${line.agent} (${line.role}):</b> ${line.text}</div>`;
         log.scrollTop = log.scrollHeight;
-        await speakText(line.text, ag.gender);
+        await speakText(line.text, ag);
       }
       renderAgents('');
     }
 
     async function ananyaReport() {
-      const text = `Good day ${user.name}! Main aapki PA Ananya bol rahi hoon. Team ne saari planning, 16:9 script, 9:16 Reel aur SEO tags ready kar liye hain. Bas aap relax kijiye, main sab sambhal loongi!`;
+      const ag = agents.find(a => a.name === 'Ananya Verma');
       renderAgents('Ananya Verma');
       const log = document.getElementById('meetingLog');
+      const text = `Good day ${user.name}! Main aapki PA Ananya bol rahi hoon. Team ne saari planning, 16:9 script, 9:16 Reel aur SEO tags ready kar liye hain. Bas aap relax kijiye, main sab sambhal loongi!`;
       log.innerHTML += `<div class="msg-item"><b>Ananya Verma (PA):</b> ${text}</div>`;
       log.scrollTop = log.scrollHeight;
-      await speakText(text, 'female');
+      const played = await playMp3(ag.introAudio);
+      if (!played) await speakText(text, ag);
       renderAgents('');
     }
 
@@ -440,7 +420,7 @@
       `;
     }
 
-async function loadUserData() {
+    async function loadUserData() {
       const res = await fetch(window.API_BASE_URL + '/api/data', { headers: authHeaders() });
       if (!res.ok) return;
       const data = await res.json();
@@ -456,7 +436,7 @@ async function loadUserData() {
       const platform = document.getElementById('accPlatform').value;
       const name = document.getElementById('accName').value.trim();
       const channelId = document.getElementById('accId').value.trim();
-      if (!name) return;
+if (!name) return;
       await fetch(window.API_BASE_URL + '/api/accounts', {
         method: 'POST', headers: authHeaders(),
         body: JSON.stringify({ platform, name, channelId })
@@ -484,4 +464,6 @@ async function loadUserData() {
 
 
 
-    
+
+
+      
