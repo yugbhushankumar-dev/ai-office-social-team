@@ -519,55 +519,56 @@
 
 function startBossMic() {
   stopAllAudio();
-
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) { alert('Mic Chrome browser mein supported hai bhai.'); return; }
+  if (!SR) { alert('Mic Chrome browser mein supported hai.'); return; }
 
+  // Agar pehle se sun raha hai to band karke bhejo
   if (activeRec) {
-    try { activeRec.abort(); } catch (e) {}
+    activeRec.stop();
     activeRec = null;
+    return;
   }
 
   const rec = new SR();
   activeRec = rec;
-  rec.lang = document.getElementById('langSelect').value === 'English' ? 'en-IN' : 'hi-IN';
-  rec.continuous = false;
-  rec.interimResults = true; // Bolte waqt hi box mein live dikhega!
-  rec.maxAlternatives = 1;
+  // en-IN Windows Chrome par sabse fast & reliable chalta hai
+  rec.lang = 'en-IN';
+  rec.continuous = true;
+  rec.interimResults = true;
 
   let finalTranscript = '';
+  const input = document.getElementById('bossQuestion');
 
   rec.onstart = () => {
     renderAgents('', true);
-    document.getElementById('bossQuestion').value = '';
-    document.getElementById('bossQuestion').placeholder = 'Sun raha hoon... boliye!';
+    input.value = '';
+    input.placeholder = 'Listening... bolkar dubara Mic dabayein!';
   };
 
   rec.onresult = (e) => {
     let interim = '';
     for (let i = e.resultIndex; i < e.results.length; i++) {
       const txt = e.results[i][0].transcript;
-      if (e.results[i].isFinal) finalTranscript += txt;
+      if (e.results[i].isFinal) finalTranscript += txt + ' ';
       else interim += txt;
     }
-    document.getElementById('bossQuestion').value = finalTranscript || interim;
+    input.value = (finalTranscript + interim).trim();
   };
 
   rec.onerror = (e) => {
+    if (e.error === 'no-speech') {
+      input.placeholder = 'Mic sun raha hai... thoda tez bolein!';
+      return;
+    }
     renderAgents('');
-    const msg = e.error === 'not-allowed'
-      ? 'Mic permission blocked hai — address bar ke icon se Allow karein!'
-      : e.error === 'no-speech'
-        ? 'Awaaz nahi pakdi gayi — mic ke paas tez bolein ya Device properties mein Volume 100% karein!'
-        : 'Mic error: ' + e.error;
-    document.getElementById('bossQuestion').placeholder = msg;
+    input.placeholder = 'Mic error: ' + e.error;
   };
 
   rec.onend = () => {
     activeRec = null;
-    const q = (finalTranscript || document.getElementById('bossQuestion').value).trim();
+    const q = input.value.trim();
     if (q) {
-      document.getElementById('bossQuestion').placeholder = 'Naam lekar puchho (e.g., Ananya aaj ka update do)';
+      input.placeholder = 'Naam lekar puchho (e.g., Ananya aaj ka update do)';
       askByText(q);
     } else if (!currentAudio) {
       renderAgents('');
