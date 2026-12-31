@@ -59,15 +59,19 @@
       transition: all 0.25s ease; position: relative; overflow: hidden;
     }
     .agent-card.pa-card { border-color: rgba(236, 72, 153, 0.55); }
+    .agent-card.listening-boss {
+      border-color: #10b981;
+      box-shadow: 0 0 16px rgba(16, 185, 129, 0.45);
+    }
     .agent-card.speaking {
       border-color: #38bdf8;
-      box-shadow: 0 0 22px rgba(56, 189, 248, 0.6);
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.65);
       transform: translateY(-2px) scale(1.03);
       z-index: 3;
     }
     .agent-card.pa-card.speaking {
       border-color: #ec4899;
-      box-shadow: 0 0 24px rgba(236, 72, 153, 0.65);
+      box-shadow: 0 0 24px rgba(236, 72, 153, 0.7);
     }
 
     .live-badge {
@@ -76,6 +80,7 @@
       color: #4ade80; z-index: 3;
     }
     .agent-card.speaking .live-badge { background: #ef4444; color: #fff; }
+    .agent-card.listening-boss .live-badge { background: #10b981; color: #fff; }
 
     .avatar-stage {
       width: 64px; height: 64px; margin: 4px auto 4px;
@@ -89,9 +94,23 @@
     .agent-card.pa-card .avatar-stage { border-color: #ec4899; }
     .agent-card.speaking .avatar-stage {
       border-color: #38bdf8;
-      animation: speakPulse 0.8s ease-in-out infinite alternate;
+      animation: speakPulse 0.75s ease-in-out infinite alternate;
     }
-    @keyframes speakPulse { from { transform: scale(1); } to { transform: scale(1.06); } }
+    .agent-card.idle-motion .avatar-stage {
+      animation: subtleIdle 5.2s ease-in-out infinite;
+    }
+    .agent-card:nth-child(even).idle-motion .avatar-stage { animation-delay: -1.6s; }
+    .agent-card:nth-child(3n).idle-motion .avatar-stage { animation-delay: -2.8s; }
+
+    @keyframes speakPulse {
+      from { transform: scale(1) translateY(0px); }
+      to { transform: scale(1.07) translateY(-2px); }
+    }
+    @keyframes subtleIdle {
+      0%, 100% { transform: rotate(0deg) translateY(0px); }
+      35% { transform: rotate(-1.8deg) translateY(-1px); }
+      70% { transform: rotate(1.8deg) translateY(0.5px); }
+    }
 
     .avatar-img {
       width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block;
@@ -105,7 +124,7 @@
     .agent-card.speaking .wave { display: flex; }
     .wave span {
       width: 2.5px; background: #38bdf8; border-radius: 2px;
-      animation: eq 0.5s ease-in-out infinite alternate;
+      animation: eq 0.48s ease-in-out infinite alternate;
     }
     .agent-card.pa-card.speaking .wave span { background: #f472b6; }
     .wave span:nth-child(2) { animation-delay: 0.12s; height: 8px; }
@@ -126,12 +145,13 @@
     }
     .msg-item { background: #1e293b; padding: 10px 12px; border-radius: 12px; font-size: 13px; line-height: 1.45; }
     .msg-item b { color: #60a5fa; }
+    .msg-item.boss-msg { background: #172554; border: 1px solid #3b82f6; }
     input, select, textarea {
       width: 100%; padding: 9px 11px; border-radius: 10px; border: 1px solid #334155;
       background: #0b1120; color: #fff; font-size: 13px; margin-top: 4px; margin-bottom: 8px;
     }
     .hidden { display: none; }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .row > * { flex: 1; min-width: 180px; }
     .speed-box { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); margin-bottom: 8px; }
     .speed-box input { margin: 0; flex: 1; }
@@ -176,8 +196,8 @@
           <input id="geminiKeyOverride" type="password" placeholder="Optional: Your Gemini API Key" />
         </div>
         <div class="speed-box">
-          <span>Voice Speed: <b id="speedVal">0.88x</b></span>
-          <input type="range" id="voiceSpeed" min="0.7" max="1.15" step="0.02" value="0.88" oninput="document.getElementById('speedVal').innerText = this.value + 'x'" />
+          <span>Voice Speed: <b id="speedVal">0.95x</b></span>
+          <input type="range" id="voiceSpeed" min="0.7" max="1.2" step="0.02" value="0.95" oninput="document.getElementById('speedVal').innerText = this.value + 'x'" />
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
           <button class="btn" onclick="startMeeting()">Start Team Meeting</button>
@@ -185,8 +205,16 @@
           <button class="btn pink" onclick="ananyaReport()">Ananya PA Report</button>
           <button class="btn secondary" onclick="stopAllAudio()">Stop Voice</button>
         </div>
+
+        <!-- Boss Voice Mic + Direct Agent Question -->
+        <div class="row" style="margin-top:4px;margin-bottom:8px;">
+          <input id="bossQuestion" placeholder="Naam lekar puchho (e.g., Ananya aaj ka update do, Rohan script batao)" style="flex:2;margin:0;" />
+          <button class="btn pink" style="flex:0 0 auto;" onclick="askByText()">Ask Agent</button>
+          <button class="btn green" style="flex:0 0 auto;" onclick="startBossMic()">🎤 Bolkar Puchho</button>
+        </div>
+
         <div class="log" id="meetingLog">
-          <div class="msg-item"><b>System:</b> Real Indian photos & voices wired hain! <b>Play Real Team Intro</b> ya <b>Start Team Meeting</b> par click karein.</div>
+          <div class="msg-item"><b>System:</b> Real Indian photos &amp; voices wired hain! <b>Start Team Meeting</b>, <b>Play Real Team Intro</b>, ya <b>🎤 Bolkar Puchho</b> par click karein.</div>
         </div>
       </div>
     </section>
@@ -202,7 +230,7 @@
 
     <section id="tab-accounts" class="hidden">
       <div class="panel">
-        <h3>Connect Multi YouTube, Facebook & Instagram Accounts</h3>
+        <h3>Connect Multi YouTube, Facebook &amp; Instagram Accounts</h3>
         <div class="row">
           <select id="accPlatform">
             <option value="YouTube">YouTube Channel</option>
@@ -219,7 +247,7 @@
 
     <section id="tab-memory" class="hidden">
       <div class="panel">
-        <h3>Persistent Team Memory & Instructions</h3>
+        <h3>Persistent Team Memory &amp; Instructions</h3>
         <input id="memoryInput" placeholder="Instruction likho (e.g., Hamesha 7 PM video post karo, energetic hook rakho)" />
         <button class="btn" onclick="addMemory()">Save to Team Memory</button>
         <div class="log" id="memoryList" style="margin-top:12px;"></div>
@@ -232,10 +260,10 @@
     const user = JSON.parse(localStorage.getItem('ai_office_user') || '{"name":"Boss"}');
     document.getElementById('userLabel').innerText = 'Boss: ' + user.name;
 
-    // Colab se bani hui Real Indian Images & MP3 Voices wired hain
+    // Sabhi 7 Real Indian Images & voice/ MP3 paths fixed
     const agents = [
       { name: 'Aarav Sharma', role: 'Manager', gender: 'male', pitch: 0.78, rateOffset: -0.02, photo: 'images/aarav_manager.png', introAudio: 'voice/aarav_manager.mp3' },
-      { name: 'Ananya Verma', role: 'Personal Assistant', gender: 'female', isPA: true, pitch: 1.18, rateOffset: 0.0, photo: 'images/ananya_pa.png', introAudio: 'voices/ananya_pa.mp3' },
+      { name: 'Ananya Verma', role: 'Personal Assistant', gender: 'female', isPA: true, pitch: 1.18, rateOffset: 0.0, photo: 'images/ananya_pa.png', introAudio: 'voice/ananya_pa.mp3' },
       { name: 'Rohan Mehta', role: 'Script Writer', gender: 'male', pitch: 0.90, rateOffset: 0.03, photo: 'images/rohan_script.png', introAudio: 'voice/rohan_script.mp3' },
       { name: 'Priya Patel', role: 'Video Producer', gender: 'female', pitch: 1.08, rateOffset: 0.02, photo: 'images/priya_video.png', introAudio: 'voice/priya_video.mp3' },
       { name: 'Kabir Singh', role: 'Thumbnail Designer', gender: 'male', pitch: 0.84, rateOffset: 0.01, photo: 'images/kabir_thumbnail.png', introAudio: 'voice/kabir_thumbnail.mp3' },
@@ -245,19 +273,23 @@
 
     let currentAudio = null;
 
-    function renderAgents(speakingName = '') {
+    function renderAgents(speakingName = '', listeningMode = false) {
       const grid = document.getElementById('agentGrid');
-      grid.innerHTML = agents.map(a => `
-        <div class="agent-card ${a.isPA ? 'pa-card' : ''} ${speakingName === a.name ? 'speaking' : ''}">
-          <span class="live-badge">${speakingName === a.name ? 'LIVE' : 'ON'}</span>
-          <div class="avatar-stage">
-            <img class="avatar-img" src="${a.photo}" alt="${a.name}" />
+      grid.innerHTML = agents.map(a => {
+        const isSpeaking = speakingName === a.name;
+        const badge = isSpeaking ? 'LIVE' : (listeningMode ? 'SUN RAHA' : 'ON');
+        return `
+          <div class="agent-card ${a.isPA ? 'pa-card' : ''} ${isSpeaking ? 'speaking' : 'idle-motion'} ${listeningMode && !isSpeaking ? 'listening-boss' : ''}">
+            <span class="live-badge">${badge}</span>
+            <div class="avatar-stage">
+              <img class="avatar-img" src="${a.photo}" alt="${a.name}" />
+            </div>
+            <div class="agent-name">${a.name.split(' ')[0]}</div>
+            <div class="agent-role">${a.role}</div>
+            <div class="wave"><span></span><span></span><span></span><span></span></div>
           </div>
-          <div class="agent-name">${a.name.split(' ')[0]}</div>
-          <div class="agent-role">${a.role}</div>
-          <div class="wave"><span></span><span></span><span></span><span></span></div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
     renderAgents();
 
@@ -292,11 +324,38 @@
       return new Promise(resolve => {
         stopAllAudio();
         const audio = new Audio(src);
+        audio.playbackRate = parseFloat(document.getElementById('voiceSpeed').value) || 0.95;
         currentAudio = audio;
         audio.onended = () => { currentAudio = null; resolve(true); };
         audio.onerror = () => { currentAudio = null; resolve(false); };
         audio.play().catch(() => { currentAudio = null; resolve(false); });
       });
+    }
+
+    // Live Crystal-Clear Backend Neural TTS (separate Indian male/female voices)
+    async function playAgentVoice(text, agent) {
+      stopAllAudio();
+      try {
+        const res = await fetch(window.API_BASE_URL + '/api/tts', {
+          method: 'POST',
+          headers: authHeaders(),
+          body: JSON.stringify({ text, agent: agent.name })
+        });
+        if (res.ok) {
+          const blob = await res.blob();
+          const url = URL.createObjectURL(blob);
+          return await new Promise(resolve => {
+            const audio = new Audio(url);
+            audio.playbackRate = parseFloat(document.getElementById('voiceSpeed').value) || 0.95;
+            currentAudio = audio;
+            audio.onended = () => { URL.revokeObjectURL(url); currentAudio = null; resolve(true); };
+            audio.onerror = () => { URL.revokeObjectURL(url); currentAudio = null; resolve(false); };
+            audio.play().catch(() => { URL.revokeObjectURL(url); currentAudio = null; resolve(false); });
+          });
+        }
+      } catch (e) {}
+      // Fallback to browser TTS if backend /api/tts is unavailable
+      return speakTextFallback(text, agent);
     }
 
     let cachedVoices = [];
@@ -327,7 +386,7 @@
       return pool[idx % pool.length] || null;
     }
 
-    function speakText(text, agent) {
+    function speakTextFallback(text, agent) {
       return new Promise(resolve => {
         if (!('speechSynthesis' in window)) return resolve();
         window.speechSynthesis.cancel();
@@ -335,7 +394,7 @@
         const v = pickVoiceForAgent(agent);
         if (v) { utter.voice = v; utter.lang = v.lang; }
         else { utter.lang = 'hi-IN'; }
-        const baseRate = parseFloat(document.getElementById('voiceSpeed').value) || 0.88;
+        const baseRate = parseFloat(document.getElementById('voiceSpeed').value) || 0.95;
         utter.rate = Math.max(0.7, Math.min(1.2, baseRate + (agent.rateOffset || 0)));
         utter.pitch = agent.pitch || (agent.gender === 'female' ? 1.15 : 0.82);
         utter.onend = resolve;
@@ -354,7 +413,7 @@
         log.scrollTop = log.scrollHeight;
         const ok = await playMp3(ag.introAudio);
         if (!ok) {
-          log.innerHTML += `<div class="msg-item" style="color:#f87171;">${ag.introAudio} file nahi mili! Check karein ki frontend/voices/ folder mein uploaded hai.</div>`;
+          log.innerHTML += `<div class="msg-item" style="color:#f87171;">${ag.introAudio} file nahi mili! Check karein ki frontend/voice/ folder mein uploaded hai.</div>`;
         }
       }
       renderAgents('');
@@ -383,8 +442,16 @@
         renderAgents(ag.name);
         log.innerHTML += `<div class="msg-item"><b>${line.agent} (${line.role}):</b> ${line.text}</div>`;
         log.scrollTop = log.scrollHeight;
-        await speakText(line.text, ag);
+        await playAgentVoice(line.text, ag);
       }
+
+      // Meeting complete hote hi automatically Studio kaam shuru karega!
+      log.innerHTML += `<div class="msg-item" style="background:#0f291e;border:1px solid #10b981;"><b>System:</b> Meeting complete! Ab team automatically <b>16:9 Long Script, 9:16 Reel, Thumbnail &amp; SEO</b> bana rahi hai...</div>`;
+      log.scrollTop = log.scrollHeight;
+      document.getElementById('studioTopic').value = topic || 'Next Viral Video';
+      await generateStudio();
+      const studioBtn = document.querySelectorAll('.tab')[1];
+      if (studioBtn) showTab('studio', studioBtn);
       renderAgents('');
     }
 
@@ -396,8 +463,63 @@
       log.innerHTML += `<div class="msg-item"><b>Ananya Verma (PA):</b> ${text}</div>`;
       log.scrollTop = log.scrollHeight;
       const played = await playMp3(ag.introAudio);
-      if (!played) await speakText(text, ag);
+      if (!played) await playAgentVoice(text, ag);
       renderAgents('');
+    }
+
+    // Boss directly asks any agent by name (text or mic)
+    async function askByText(customQ) {
+      const input = document.getElementById('bossQuestion');
+      const question = (customQ || input.value).trim();
+      if (!question) return;
+      const log = document.getElementById('meetingLog');
+      log.innerHTML += `<div class="msg-item boss-msg"><b>Aap (${user.name}):</b> ${question}</div>`;
+      log.scrollTop = log.scrollHeight;
+      input.value = '';
+
+      const language = document.getElementById('langSelect').value;
+      const apiKeyOverride = document.getElementById('geminiKeyOverride').value.trim();
+      const res = await fetch(window.API_BASE_URL + '/api/ask-agent', {
+        method: 'POST',
+        headers: authHeaders(),
+        body: JSON.stringify({ question, language, apiKeyOverride })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        log.innerHTML += `<div class="msg-item" style="color:#f87171;">${data.error}</div>`;
+        return;
+      }
+      const ag = agents.find(a => a.name === data.agent) || agents[1];
+      renderAgents(ag.name);
+      log.innerHTML += `<div class="msg-item"><b>${data.agent} (${data.role}):</b> ${data.text}</div>`;
+      log.scrollTop = log.scrollHeight;
+      await playAgentVoice(data.text, ag);
+      renderAgents('');
+    }
+
+    function startBossMic() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { alert('Mic Chrome browser mein supported hai bhai.'); return; }
+      const rec = new SR();
+      rec.lang = 'hi-IN';
+      rec.interimResults = false;
+      rec.onstart = () => {
+        renderAgents('', true);
+        document.getElementById('bossQuestion').placeholder = 'Sun raha hoon... boliye!';
+      };
+      rec.onresult = (e) => {
+        const transcript = e.results[0][0].transcript;
+        document.getElementById('bossQuestion').placeholder = 'Naam lekar puchho (e.g., Ananya aaj ka update do)';
+        askByText(transcript);
+      };
+      rec.onerror = () => {
+        renderAgents('');
+        document.getElementById('bossQuestion').placeholder = 'Mic error — dubara try karein';
+      };
+      rec.onend = () => {
+        if (!currentAudio) renderAgents('');
+      };
+      rec.start();
     }
 
     async function generateStudio() {
@@ -436,7 +558,7 @@
       const platform = document.getElementById('accPlatform').value;
       const name = document.getElementById('accName').value.trim();
       const channelId = document.getElementById('accId').value.trim();
-if (!name) return;
+      if (!name) return;
       await fetch(window.API_BASE_URL + '/api/accounts', {
         method: 'POST', headers: authHeaders(),
         body: JSON.stringify({ platform, name, channelId })
@@ -461,9 +583,3 @@ if (!name) return;
   </script>
 </body>
 </html>
-
-
-
-
-
-      
