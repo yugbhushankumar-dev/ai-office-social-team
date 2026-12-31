@@ -276,5 +276,81 @@ app.post('/api/convert-short', authMiddleware, (req, res) => {
 cron.schedule('0 9 * * *', () => {
   console.log('[AI-Office Cron] Daily 9 AM auto-script & schedule check running...');
 });
+const { MsEdgeTTS, OUTPUT_FORMAT } = require('msedge-tts');
+
+// Har agent ki apni alag, 100% clean Indian Hindi/English neural voice (no gender mix!)
+const AGENT_VOICES = {
+  'Aarav Sharma':   { voice: 'hi-IN-MadhurNeural',   rate: '-3%', pitch: '-2Hz' },
+  'Ananya Verma':   { voice: 'hi-IN-SwaraNeural',    rate: '-4%', pitch: '+3Hz' }, // Warm, attractive PA voice
+  'Rohan Mehta':    { voice: 'hi-IN-MadhurNeural',   rate: '+2%', pitch: '+5Hz' },
+  'Priya Patel':    { voice: 'en-IN-NeerjaNeural',   rate: '-4%', pitch: '+2Hz' },
+  'Kabir Singh':    { voice: 'en-IN-PrabhatNeural',  rate: '-3%', pitch: '-4Hz' },
+  'Sneha Iyer':     { voice: 'hi-IN-SwaraNeural',    rate: '-5%', pitch: '-2Hz' },
+  'Vikram Joshi':   { voice: 'en-IN-PrabhatNeural',  rate: '-2%', pitch: '-7Hz' }
+};
+
+// --- LIVE CRYSTAL-CLEAR INDIAN TTS ENDPOINT ---
+app.post('/api/tts', authMiddleware, async (req, res) => {
+  try {
+    const { text, agent } = req.body;
+    if (!text) return res.status(400).json({ error: 'Text khali hai' });
+    const cfg = AGENT_VOICES[agent] || AGENT_VOICES['Aarav Sharma'];
+
+    const tts = new MsEdgeTTS();
+    await tts.setMetadata(cfg.voice, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
+
+    const safeText = text.replace(/[<>&]/g, ' ');
+    const ssml = `<speak version="1.0" xml:lang="hi-IN"><voice name="${cfg.voice}"><prosody rate="${cfg.rate}" pitch="${cfg.pitch}">${safeText}</prosody></voice></speak>`;
+    const { audioStream } = tts.rawToStream(ssml);
+
+    res.setHeader('Content-Type', 'audio/mpeg');
+    audioStream.pipe(res);
+  } catch (err) {
+    res.status(500).json({ error: 'TTS Error: ' + err.message });
+  }
+});
+
+// --- ASK ANY SPECIFIC AGENT BY NAME (Boss Mic / Text Q&A) ---
+app.post('/api/ask-agent', authMiddleware, async (req, res) => {
+  const { question, language, apiKeyOverride } = req.body;
+  if (!question) return res.status(400).json({ error: 'Question zaroori hai' });
+
+  const q = question.toLowerCase();
+  let target = { name: 'Ananya Verma', role: 'PA' };
+  if (q.includes('aarav') || q.includes('manager')) target = { name: 'Aarav Sharma', role: 'Manager' };
+  else if (q.includes('ananya') || q.includes('pa')) target = { name: 'Ananya Verma', role: 'PA' };
+  else if (q.includes('rohan') || q.includes('script')) target = { name: 'Rohan Mehta', role: 'Script Writer' };
+  else if (q.includes('priya') || q.includes('video')) target = { name: 'Priya Patel', role: 'Video Producer' };
+  else if (q.includes('kabir') || q.includes('thumbnail')) target = { name: 'Kabir Singh', role: 'Thumbnail Designer' };
+  else if (q.includes('sneha') || q.includes('seo')) target = { name: 'Sneha Iyer', role: 'SEO & Analytics' };
+  else if (q.includes('vikram') || q.includes('post')) target = { name: 'Vikram Joshi', role: 'Auto-Post Manager' };
+
+  const activeKey = apiKeyOverride || GEMINI_API_KEY;
+  if (!activeKey) {
+    return res.json({
+      agent: target.name,
+      role: target.role,
+      text: `${req.user.name} ji, main ${target.name} hoon. Aapka sawaal sun liya hai: "${question}". Gemini key set hote hi main aapko detailed jawab dunga.`
+    });
+  }
+
+  try {
+    const client = new GoogleGenerativeAI(activeKey);
+    const model = client.getGenerativeModel({ model: MODEL_NAME });
+    const prompt = `
+You are ${target.name} (${target.role}) inside an Indian AI-Office live meeting.
+Boss (${req.user.name}) just asked you directly: "${question}"
+Reply in natural, clear, conversational ${language === 'English' ? 'Indian English' : 'simple Hindi (Devanagari script only, no English slang overload)'}.
+- Keep it concise (1 to 3 short sentences).
+- Do NOT say "Hi" before every name or repeat names awkwardly.
+- If you are Ananya Verma (PA), be warm, sweet, caring, and respectful.
+Return ONLY the spoken reply text (no JSON, no markdown).
+`;
+    const result = await model.generateContent(prompt);
+    res.json({ agent: target.name, role: target.role, text: result.response.text().trim() });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
 
 app.listen(PORT, () => console.log(`AI-Office Backend running on port ${PORT} with ${MODEL_NAME}`));
