@@ -192,8 +192,8 @@
 
       <div class="panel">
         <div class="row">
-          <input id="topicInput" placeholder="Meeting topic (e.g., Next viral YouTube 16:9 video & 9:16 reel)" />
-          <input id="geminiKeyOverride" type="password" placeholder="Optional: Your Gemini API Key" />
+          <input id="topicInput" autocomplete="off" placeholder="Meeting topic (e.g., Next viral YouTube 16:9 video &amp; 9:16 reel)" />
+          <input id="geminiKeyOverride" type="password" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly');" placeholder="Optional: Your Gemini API Key" />
         </div>
         <div class="speed-box">
           <span>Voice Speed: <b id="speedVal">0.95x</b></span>
@@ -208,7 +208,7 @@
 
         <!-- Boss Voice Mic + Direct Agent Question -->
         <div class="row" style="margin-top:4px;margin-bottom:8px;">
-          <input id="bossQuestion" placeholder="Naam lekar puchho (e.g., Ananya aaj ka update do, Rohan script batao)" style="flex:2;margin:0;" />
+          <input id="bossQuestion" autocomplete="off" placeholder="Naam lekar puchho (e.g., Ananya aaj ka update do, Rohan script batao)" style="flex:2;margin:0;" />
           <button class="btn pink" style="flex:0 0 auto;" onclick="askByText()">Ask Agent</button>
           <button class="btn green" style="flex:0 0 auto;" onclick="startBossMic()">🎤 Bolkar Puchho</button>
         </div>
@@ -222,7 +222,7 @@
     <section id="tab-studio" class="hidden">
       <div class="panel">
         <h3>16:9 Long Video → 9:16 Short/Reel Generator</h3>
-        <input id="studioTopic" placeholder="Video topic daalo (e.g., AI se paise kaise kamaye)" />
+        <input id="studioTopic" autocomplete="off" placeholder="Video topic daalo (e.g., AI se paise kaise kamaye)" />
         <button class="btn" onclick="generateStudio()">Generate Script + Thumbnail + SEO</button>
         <div id="studioOutput" style="margin-top:14px;"></div>
       </div>
@@ -237,8 +237,8 @@
             <option value="Facebook">Facebook Page</option>
             <option value="Instagram">Instagram Page</option>
           </select>
-          <input id="accName" placeholder="Account / Page Name" />
-          <input id="accId" placeholder="Channel / Page ID (Optional)" />
+          <input id="accName" autocomplete="off" placeholder="Account / Page Name" />
+          <input id="accId" autocomplete="off" placeholder="Channel / Page ID (Optional)" />
         </div>
         <button class="btn" onclick="addAccount()">Add Account</button>
         <div class="log" id="accountsList" style="margin-top:12px;"></div>
@@ -248,7 +248,7 @@
     <section id="tab-memory" class="hidden">
       <div class="panel">
         <h3>Persistent Team Memory &amp; Instructions</h3>
-        <input id="memoryInput" placeholder="Instruction likho (e.g., Hamesha 7 PM video post karo, energetic hook rakho)" />
+        <input id="memoryInput" autocomplete="off" placeholder="Instruction likho (e.g., Hamesha 7 PM video post karo, energetic hook rakho)" />
         <button class="btn" onclick="addMemory()">Save to Team Memory</button>
         <div class="log" id="memoryList" style="margin-top:12px;"></div>
       </div>
@@ -272,6 +272,7 @@
     ];
 
     let currentAudio = null;
+    let meetingAbort = false;
 
     function renderAgents(speakingName = '', listeningMode = false) {
       const grid = document.getElementById('agentGrid');
@@ -311,6 +312,7 @@
     }
 
     function stopAllAudio() {
+      meetingAbort = true;
       if (currentAudio) {
         currentAudio.pause();
         currentAudio.currentTime = 0;
@@ -322,7 +324,12 @@
 
     function playMp3(src) {
       return new Promise(resolve => {
-        stopAllAudio();
+        if (currentAudio) {
+          currentAudio.pause();
+          currentAudio.currentTime = 0;
+          currentAudio = null;
+        }
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
         const audio = new Audio(src);
         audio.playbackRate = parseFloat(document.getElementById('voiceSpeed').value) || 0.95;
         currentAudio = audio;
@@ -334,7 +341,7 @@
 
     // Live Crystal-Clear Backend Neural TTS (separate Indian male/female voices)
     async function playAgentVoice(text, agent) {
-      stopAllAudio();
+      if (meetingAbort) return false;
       try {
         const res = await fetch(window.API_BASE_URL + '/api/tts', {
           method: 'POST',
@@ -345,6 +352,7 @@
           const blob = await res.blob();
           const url = URL.createObjectURL(blob);
           return await new Promise(resolve => {
+            if (meetingAbort) { URL.revokeObjectURL(url); return resolve(false); }
             const audio = new Audio(url);
             audio.playbackRate = parseFloat(document.getElementById('voiceSpeed').value) || 0.95;
             currentAudio = audio;
@@ -354,7 +362,7 @@
           });
         }
       } catch (e) {}
-      // Fallback to browser TTS if backend /api/tts is unavailable
+      if (meetingAbort) return false;
       return speakTextFallback(text, agent);
     }
 
@@ -388,7 +396,7 @@
 
     function speakTextFallback(text, agent) {
       return new Promise(resolve => {
-        if (!('speechSynthesis' in window)) return resolve();
+        if (!('speechSynthesis' in window) || meetingAbort) return resolve();
         window.speechSynthesis.cancel();
         const utter = new SpeechSynthesisUtterance(text);
         const v = pickVoiceForAgent(agent);
@@ -405,14 +413,17 @@
 
     // Play all 7 Colab-generated natural Indian MP3 voice clips one by one
     async function playTeamIntro() {
+      stopAllAudio();
+      meetingAbort = false;
       const log = document.getElementById('meetingLog');
       log.innerHTML = '';
       for (const ag of agents) {
+        if (meetingAbort) break;
         renderAgents(ag.name);
         log.innerHTML += `<div class="msg-item"><b>${ag.name} (${ag.role}):</b> Playing real Indian voice intro...</div>`;
         log.scrollTop = log.scrollHeight;
         const ok = await playMp3(ag.introAudio);
-        if (!ok) {
+        if (!ok && !meetingAbort) {
           log.innerHTML += `<div class="msg-item" style="color:#f87171;">${ag.introAudio} file nahi mili! Check karein ki frontend/voice/ folder mein uploaded hai.</div>`;
         }
       }
@@ -421,6 +432,7 @@
 
     async function startMeeting() {
       stopAllAudio();
+      meetingAbort = false;
       const log = document.getElementById('meetingLog');
       log.innerHTML = '<div class="msg-item"><b>Aarav Sharma:</b> Meeting start ho rahi hai, team connect ho rahi hai...</div>';
       const topic = document.getElementById('topicInput').value;
@@ -438,12 +450,14 @@
       }
       log.innerHTML = '';
       for (const line of data.dialogue) {
+        if (meetingAbort) break;
         const ag = agents.find(a => a.name === line.agent) || agents[0];
         renderAgents(ag.name);
         log.innerHTML += `<div class="msg-item"><b>${line.agent} (${line.role}):</b> ${line.text}</div>`;
         log.scrollTop = log.scrollHeight;
         await playAgentVoice(line.text, ag);
       }
+      if (meetingAbort) return;
 
       // Meeting complete hote hi automatically Studio kaam shuru karega!
       log.innerHTML += `<div class="msg-item" style="background:#0f291e;border:1px solid #10b981;"><b>System:</b> Meeting complete! Ab team automatically <b>16:9 Long Script, 9:16 Reel, Thumbnail &amp; SEO</b> bana rahi hai...</div>`;
@@ -456,6 +470,8 @@
     }
 
     async function ananyaReport() {
+      stopAllAudio();
+      meetingAbort = false;
       const ag = agents.find(a => a.name === 'Ananya Verma');
       renderAgents('Ananya Verma');
       const log = document.getElementById('meetingLog');
@@ -463,12 +479,14 @@
       log.innerHTML += `<div class="msg-item"><b>Ananya Verma (PA):</b> ${text}</div>`;
       log.scrollTop = log.scrollHeight;
       const played = await playMp3(ag.introAudio);
-      if (!played) await playAgentVoice(text, ag);
+      if (!played && !meetingAbort) await playAgentVoice(text, ag);
       renderAgents('');
     }
 
     // Boss directly asks any agent by name (text or mic)
     async function askByText(customQ) {
+      stopAllAudio();
+      meetingAbort = false;
       const input = document.getElementById('bossQuestion');
       const question = (customQ || input.value).trim();
       if (!question) return;
@@ -498,6 +516,9 @@
     }
 
     function startBossMic() {
+      // Mic dabate hi sabhi agents turant CHUP ho jayenge!
+      stopAllAudio();
+
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SR) { alert('Mic Chrome browser mein supported hai bhai.'); return; }
       const rec = new SR();
@@ -512,9 +533,12 @@
         document.getElementById('bossQuestion').placeholder = 'Naam lekar puchho (e.g., Ananya aaj ka update do)';
         askByText(transcript);
       };
-      rec.onerror = () => {
+      rec.onerror = (e) => {
         renderAgents('');
-        document.getElementById('bossQuestion').placeholder = 'Mic error — dubara try karein';
+        const msg = e.error === 'not-allowed'
+          ? 'Mic permission blocked hai — address bar ke 🔒 icon se Allow karein!'
+          : 'Mic error: ' + e.error;
+        document.getElementById('bossQuestion').placeholder = msg;
       };
       rec.onend = () => {
         if (!currentAudio) renderAgents('');
