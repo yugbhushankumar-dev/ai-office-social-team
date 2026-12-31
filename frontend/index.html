@@ -515,36 +515,67 @@
       renderAgents('');
     }
 
-    function startBossMic() {
-      // Mic dabate hi sabhi agents turant CHUP ho jayenge!
-      stopAllAudio();
+    let activeRec = null;
 
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) { alert('Mic Chrome browser mein supported hai bhai.'); return; }
-      const rec = new SR();
-      rec.lang = 'hi-IN';
-      rec.interimResults = false;
-      rec.onstart = () => {
-        renderAgents('', true);
-        document.getElementById('bossQuestion').placeholder = 'Sun raha hoon... boliye!';
-      };
-      rec.onresult = (e) => {
-        const transcript = e.results[0][0].transcript;
-        document.getElementById('bossQuestion').placeholder = 'Naam lekar puchho (e.g., Ananya aaj ka update do)';
-        askByText(transcript);
-      };
-      rec.onerror = (e) => {
-        renderAgents('');
-        const msg = e.error === 'not-allowed'
-          ? 'Mic permission blocked hai — address bar ke 🔒 icon se Allow karein!'
-          : 'Mic error: ' + e.error;
-        document.getElementById('bossQuestion').placeholder = msg;
-      };
-      rec.onend = () => {
-        if (!currentAudio) renderAgents('');
-      };
-      rec.start();
+function startBossMic() {
+  stopAllAudio();
+
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { alert('Mic Chrome browser mein supported hai bhai.'); return; }
+
+  if (activeRec) {
+    try { activeRec.abort(); } catch (e) {}
+    activeRec = null;
+  }
+
+  const rec = new SR();
+  activeRec = rec;
+  rec.lang = document.getElementById('langSelect').value === 'English' ? 'en-IN' : 'hi-IN';
+  rec.continuous = false;
+  rec.interimResults = true; // Bolte waqt hi box mein live dikhega!
+  rec.maxAlternatives = 1;
+
+  let finalTranscript = '';
+
+  rec.onstart = () => {
+    renderAgents('', true);
+    document.getElementById('bossQuestion').value = '';
+    document.getElementById('bossQuestion').placeholder = 'Sun raha hoon... boliye!';
+  };
+
+  rec.onresult = (e) => {
+    let interim = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const txt = e.results[i][0].transcript;
+      if (e.results[i].isFinal) finalTranscript += txt;
+      else interim += txt;
     }
+    document.getElementById('bossQuestion').value = finalTranscript || interim;
+  };
+
+  rec.onerror = (e) => {
+    renderAgents('');
+    const msg = e.error === 'not-allowed'
+      ? 'Mic permission blocked hai — address bar ke icon se Allow karein!'
+      : e.error === 'no-speech'
+        ? 'Awaaz nahi pakdi gayi — mic ke paas tez bolein ya Device properties mein Volume 100% karein!'
+        : 'Mic error: ' + e.error;
+    document.getElementById('bossQuestion').placeholder = msg;
+  };
+
+  rec.onend = () => {
+    activeRec = null;
+    const q = (finalTranscript || document.getElementById('bossQuestion').value).trim();
+    if (q) {
+      document.getElementById('bossQuestion').placeholder = 'Naam lekar puchho (e.g., Ananya aaj ka update do)';
+      askByText(q);
+    } else if (!currentAudio) {
+      renderAgents('');
+    }
+  };
+
+  rec.start();
+}
 
     async function generateStudio() {
       const topic = document.getElementById('studioTopic').value || 'AI Tools 2026';
