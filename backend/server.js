@@ -352,5 +352,57 @@ Return ONLY the spoken reply text (no JSON, no markdown).
     res.status(500).json({ error: err.message });
   }
 });
+// Daily 10s-15s Viral 9:16 Kids 3D Cartoon Short Generator
+app.post('/api/daily-short', authMiddleware, async (req, res) => {
+  try {
+    const { topic, duration, language, apiKeyOverride } = req.body;
+    const sec = parseInt(duration, 10) === 15 ? 15 : 10;
+    const activeKey = apiKeyOverride || GEMINI_API_KEY;
+    if (!activeKey) return res.status(400).json({ error: 'Gemini API key missing' });
+
+    const client = new GoogleGenerativeAI(activeKey);
+    const prompt = `
+You are a viral Indian kids 3D cartoon Shorts writer (like Chhota Bheem / Pixar style).
+Create a super cute, colorful, funny ${sec}-second VERTICAL (9:16) cartoon story for kids.
+Topic/Theme: ${topic || 'Golu, Meethi aur unka funny bandar dost aur ek jaadui cheez'}
+Language for dialogues: ${language || 'Hinglish'} (simple Hindi words in Roman or Devanagari that kids love).
+
+Rules for MAX views, subscribers & comments:
+1. First 2 seconds MUST be a strong visual + verbal HOOK.
+2. Characters: Golu (cute 8yo Indian boy), Meethi (cute 7yo Indian girl), Chintu (funny tiny monkey).
+3. End with a quick fun question for kids/parents to comment.
+4. Return STRICT JSON only (no markdown backticks):
+{
+  "title": "Catchy short title with 1-2 emojis",
+  "hashtags": "#shorts #kids #cartoon #hindistories #3danimation",
+  "seoTags": "comma separated tags",
+  "commentQuestion": "Chhota sawal jo comment badhaye",
+  "scenes": [
+    {
+      "scene": 1,
+      "seconds": 5,
+      "character": "hero_boy",
+      "dialogue": "Hindi/Hinglish dialogue",
+      "prompt_9x16": "Vertical 9:16 3D Pixar Disney colorful cartoon animation, ..., walking/running/talking/waving hands, vibrant lighting, 8k"
+    }
+  ]
+}
+Make sure total seconds of all scenes equals ${sec}. Allowed character keys: hero_boy, cute_girl, funny_friend, narrator.
+`;
+
+    const result = await generateWithFallback(client, prompt);
+    const raw = result.response.text().trim().replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+    const data = JSON.parse(raw);
+
+    res.json({
+      agent: 'Rohan Mehta + Kabir Singh + Sneha Iyer',
+      duration: `${sec}s`,
+      aspectRatio: '9:16 (1080x1920)',
+      ...data
+    });
+  } catch (err) {
+    res.status(500).json({ error: 'Daily Short error: ' + err.message });
+  }
+});
 
 app.listen(PORT, () => console.log(`AI-Office Backend running on port ${PORT} with ${MODEL_NAME}`));
